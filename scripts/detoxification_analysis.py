@@ -37,12 +37,11 @@ DETOX_SNPS = {
             "rs1056836": {
                 "gene": "CYP1B1",
                 "description": "Метаболизм эстрогенов",
-                "risk_allele": "G",
+                "risk_allele": "C",
                 "interpretation": {
-                    "GG": ("high", "Повышенное образование 4-OH эстрогенов (более канцерогенных)"),
+                    "GG": ("normal", "Нормальный метаболизм эстрогенов (больше 2-OH)"),
                     "CG": ("moderate", "Умеренно повышенное образование 4-OH эстрогенов"),
-                    "GC": ("moderate", "Умеренно повышенное образование 4-OH эстрогенов"),
-                    "CC": ("normal", "Нормальный метаболизм эстрогенов (больше 2-OH)"),
+                    "CC": ("high", "Повышенное образование 4-OH эстрогенов (более канцерогенных)"),
                 }
             },
             "rs1799853": {
@@ -109,12 +108,11 @@ DETOX_SNPS = {
             "rs1801280": {
                 "gene": "NAT2",
                 "description": "N-ацетилтрансфераза 2 - ацетилирование",
-                "risk_allele": "A",
+                "risk_allele": "C",
                 "interpretation": {
-                    "AA": ("slow", "Медленный ацетилятор - повышен риск токсичности изониазида"),
-                    "AG": ("intermediate", "Промежуточный ацетилятор"),
-                    "GA": ("intermediate", "Промежуточный ацетилятор"),
-                    "GG": ("fast", "Быстрый ацетилятор"),
+                    "CC": ("slow", "Медленный ацетилятор - повышен риск токсичности изониазида"),
+                    "CT": ("intermediate", "Промежуточный ацетилятор"),
+                    "TT": ("fast", "Быстрый ацетилятор"),
                 }
             },
             "rs1799930": {
@@ -128,18 +126,14 @@ DETOX_SNPS = {
                     "GG": ("fast", "Быстрый ацетилятор"),
                 }
             },
-            "rs8175347": {
-                "gene": "UGT1A1*28",
+            "rs887829": {
+                "gene": "UGT1A1*28 (tag *80)",
                 "description": "Синдром Жильбера - конъюгация билирубина",
-                "risk_allele": "TA7",
+                "risk_allele": "T",
                 "interpretation": {
-                    "6/6": ("normal", "Нормальная активность UGT1A1"),
-                    "6/7": ("moderate", "Носитель - умеренно сниженная конъюгация билирубина"),
-                    "7/7": ("low", "Синдром Жильбера - желтуха при стрессе/голодании"),
-                    "AA": ("normal", "Вероятно нормальная активность UGT1A1"),
-                    "AT": ("moderate", "Вероятно носитель UGT1A1*28"),
-                    "TA": ("moderate", "Вероятно носитель UGT1A1*28"),
-                    "TT": ("low", "Вероятно синдром Жильбера"),
+                    "CC": ("normal", "Нормальная активность UGT1A1"),
+                    "CT": ("moderate", "Носитель - умеренно сниженная конъюгация билирубина"),
+                    "TT": ("low", "Синдром Жильбера - желтуха при стрессе/голодании"),
                 }
             },
         }
@@ -151,27 +145,21 @@ DETOX_SNPS = {
             "rs4880": {
                 "gene": "SOD2 (MnSOD)",
                 "description": "Супероксиддисмутаза - митохондриальная защита",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "CC": ("high", "Высокая активность SOD2 - эффективная защита митохондрий"),
-                    "CT": ("moderate", "Средняя активность SOD2"),
-                    "TC": ("moderate", "Средняя активность SOD2"),
-                    "TT": ("low", "Низкая активность SOD2 - нужны антиоксиданты"),
-                    "AA": ("low", "Низкая активность SOD2 (Ala/Ala) - нужны антиоксиданты"),
-                    "AG": ("moderate", "Средняя активность SOD2"),
-                    "GA": ("moderate", "Средняя активность SOD2"),
                     "GG": ("high", "Высокая активность SOD2"),
+                    "AG": ("moderate", "Средняя активность SOD2"),
+                    "AA": ("low", "Низкая активность SOD2 (Val/Val) - нужны антиоксиданты"),
                 }
             },
             "rs1050450": {
                 "gene": "GPX1",
                 "description": "Глутатионпероксидаза - защита от перекисей",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "CC": ("normal", "Нормальная активность GPX1"),
-                    "CT": ("moderate", "Немного сниженная активность GPX1"),
-                    "TC": ("moderate", "Немного сниженная активность GPX1"),
-                    "TT": ("low", "Сниженная активность GPX1 - нужен селен"),
+                    "GG": ("normal", "Нормальная активность GPX1"),
+                    "AG": ("moderate", "Немного сниженная активность GPX1"),
+                    "AA": ("low", "Сниженная активность GPX1 - нужен селен"),
                 }
             },
             "rs1001179": {
@@ -194,30 +182,20 @@ DETOX_SNPS = {
             "rs1801133": {
                 "gene": "MTHFR C677T",
                 "description": "Метилентетрагидрофолатредуктаза - ключевой фермент",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "CC": ("normal", "100% активность MTHFR - нормальное метилирование"),
-                    "CT": ("moderate", "~65% активность MTHFR - немного снижено метилирование"),
-                    "TC": ("moderate", "~65% активность MTHFR - немного снижено метилирование"),
-                    "TT": ("low", "~30% активность MTHFR - значительно снижено метилирование"),
-                    "AA": ("normal", "Нормальная активность MTHFR"),
-                    "AG": ("moderate", "Гетерозигота C677T - умеренно сниженная активность (~65%)"),
-                    "GA": ("moderate", "Гетерозигота C677T - умеренно сниженная активность (~65%)"),
-                    "GG": ("normal", "Нормальная активность MTHFR"),
+                    "GG": ("normal", "100% активность MTHFR - нормальное метилирование"),
+                    "AG": ("moderate", "~65% активность MTHFR - немного снижено метилирование"),
+                    "AA": ("low", "~30% активность MTHFR - значительно снижено метилирование"),
                 }
             },
             "rs1801131": {
                 "gene": "MTHFR A1298C",
                 "description": "Вторая мутация MTHFR",
-                "risk_allele": "C",
+                "risk_allele": "G",
                 "interpretation": {
-                    "AA": ("normal", "Нормальная активность A1298C"),
-                    "AC": ("low", "Незначительное снижение активности"),
-                    "CA": ("low", "Незначительное снижение активности"),
-                    "CC": ("moderate", "Сниженная активность MTHFR"),
                     "TT": ("normal", "Нормальная активность"),
-                    "GT": ("normal", "Нормальная активность A1298C"),
-                    "TG": ("normal", "Нормальная активность A1298C"),
+                    "GT": ("low", "Незначительное снижение активности"),
                     "GG": ("moderate", "Сниженная активность A1298C"),
                 }
             },
@@ -252,23 +230,21 @@ DETOX_SNPS = {
             "rs662": {
                 "gene": "PON1 Q192R",
                 "description": "Параоксоназа - детоксикация пестицидов и ртути",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "GG": ("normal", "Нормальная активность PON1 - хорошая защита от пестицидов"),
-                    "AG": ("moderate", "Умеренно сниженная активность PON1"),
-                    "GA": ("moderate", "Умеренно сниженная активность PON1"),
-                    "AA": ("low", "Сниженная активность PON1 - уязвимость к пестицидам/ртути"),
+                    "CC": ("normal", "Нормальная активность PON1 - хорошая защита от пестицидов"),
+                    "CT": ("moderate", "Умеренно сниженная активность PON1"),
+                    "TT": ("low", "Сниженная активность PON1 - уязвимость к пестицидам/ртути"),
                 }
             },
             "rs11191439": {
                 "gene": "AS3MT",
                 "description": "Арсенит метилтрансфераза - метаболизм мышьяка",
-                "risk_allele": "T",
+                "risk_allele": "C",
                 "interpretation": {
-                    "CC": ("normal", "Эффективное выведение мышьяка"),
-                    "CT": ("moderate", "Умеренно сниженное выведение мышьяка"),
-                    "TC": ("moderate", "Умеренно сниженное выведение мышьяка"),
-                    "TT": ("low", "Сниженное выведение мышьяка - избегать экспозиции"),
+                    "TT": ("normal", "Обычное метилирование мышьяка"),
+                    "CT": ("moderate", "Изменённое метилирование мышьяка (Met287Thr)"),
+                    "CC": ("low", "Изменённое метилирование мышьяка (Thr/Thr) - избегать экспозиции"),
                 }
             },
         }
@@ -280,12 +256,11 @@ DETOX_SNPS = {
             "rs1045642": {
                 "gene": "ABCB1 (MDR1/P-гликопротеин)",
                 "description": "Выведение токсинов и лекарств из клеток",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "CC": ("high", "Высокая активность P-гликопротеина - быстрое выведение"),
-                    "CT": ("normal", "Нормальная активность P-гликопротеина"),
-                    "TC": ("normal", "Нормальная активность P-гликопротеина"),
-                    "TT": ("low", "Сниженная активность P-гликопротеина - накопление токсинов"),
+                    "GG": ("high", "Высокая активность P-гликопротеина - быстрое выведение"),
+                    "AG": ("normal", "Нормальная активность P-гликопротеина"),
+                    "AA": ("low", "Сниженная активность P-гликопротеина - накопление токсинов"),
                 }
             },
             "rs4149056": {
@@ -308,12 +283,11 @@ DETOX_SNPS = {
             "rs1229984": {
                 "gene": "ADH1B",
                 "description": "Алкогольдегидрогеназа - окисление алкоголя",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "GG": ("slow", "Медленное окисление алкоголя - дольше опьянение"),
-                    "AG": ("fast", "Быстрое окисление алкоголя - быстрее отрезвление"),
-                    "GA": ("fast", "Быстрое окисление алкоголя - быстрее отрезвление"),
-                    "AA": ("fast", "Очень быстрое окисление алкоголя"),
+                    "CC": ("slow", "Медленное окисление алкоголя - дольше опьянение"),
+                    "CT": ("fast", "Быстрое окисление алкоголя - быстрее отрезвление"),
+                    "TT": ("fast", "Очень быстрое окисление алкоголя"),
                 }
             },
             "rs671": {
@@ -407,23 +381,14 @@ def determine_mthfr_status(results):
         elif r['snp_id'] == 'rs1801131':
             a1298c = r['genotype']
 
-    if not c677t or not a1298c:
+    # Raw data is plus strand: C677T is G>A, A1298C is T>G
+    if c677t not in ('GG', 'AG', 'GA', 'AA') or a1298c not in ('TT', 'GT', 'TG', 'GG'):
         return None
 
-    # Count risk alleles
-    c677t_risk = c677t.count('T') if c677t else 0
-    a1298c_risk = a1298c.count('C') + a1298c.count('G') if a1298c else 0
-
-    # Check for homozygous risk
-    is_c677t_homo = c677t in ['TT', 'AA']
-    is_c677t_hetero = 'T' in c677t and 'C' in c677t or 'A' in c677t and 'G' in c677t
-    is_a1298c_homo = a1298c in ['CC', 'GG']
-    is_a1298c_hetero = len(set(a1298c)) == 2 if a1298c else False
-
-    if c677t == 'AG':
-        is_c677t_hetero = True
-    if a1298c == 'GT':
-        is_a1298c_hetero = False
+    is_c677t_homo = c677t == 'AA'
+    is_c677t_hetero = c677t in ('AG', 'GA')
+    is_a1298c_homo = a1298c == 'GG'
+    is_a1298c_hetero = a1298c in ('GT', 'TG')
 
     if is_c677t_homo and is_a1298c_homo:
         status = ('severe', 'Значительное снижение активности MTHFR (~10-20%)')
@@ -461,7 +426,7 @@ def determine_nat2_status(results):
         elif r['snp_id'] == 'rs1799930':
             rs1799930 = r
 
-    if not rs1801280 or not rs1799930:
+    if not rs1801280 or not rs1799930 or not rs1801280['risk_level'] or not rs1799930['risk_level']:
         return None
 
     slow_count = 0
@@ -475,7 +440,8 @@ def determine_nat2_status(results):
     elif rs1799930['risk_level'] == 'intermediate':
         slow_count += 1
 
-    if slow_count >= 3:
+    # Two slow alleles (*5 and/or *6) make a slow acetylator
+    if slow_count >= 2:
         status = ('slow', 'Медленный ацетилятор - повышен риск токсичности изониазида, сульфаниламидов')
     elif slow_count >= 1:
         status = ('intermediate', 'Промежуточный ацетилятор')
@@ -501,7 +467,7 @@ def determine_cyp2c19_status(results):
         elif r['snp_id'] == 'rs12248560':
             rs12248560 = r
 
-    if not rs4244285 or not rs12248560:
+    if not rs4244285 or not rs12248560 or not rs4244285['risk_level'] or not rs12248560['risk_level']:
         return None
 
     is_slow = rs4244285['risk_level'] == 'slow'
@@ -541,7 +507,7 @@ def determine_alcohol_tolerance(results):
         elif r['snp_id'] == 'rs671':
             aldh2 = r
 
-    if not adh1b and not aldh2:
+    if not aldh2 or not aldh2['risk_level']:
         return None
 
     adh_fast = adh1b and adh1b['risk_level'] in ['fast', 'ultrafast'] if adh1b else False
@@ -551,6 +517,8 @@ def determine_alcohol_tolerance(results):
         status = ('intolerant', 'Непереносимость алкоголя - флашинг, тошнота')
     elif adh_fast and not aldh_low:
         status = ('sensitive', 'Быстрое опьянение, но хорошее расщепление ацетальдегида')
+    elif not adh1b or not adh1b['risk_level']:
+        status = ('normal', 'ALDH2 в норме; ADH1B не определён')
     elif not adh_fast and not aldh_low:
         status = ('normal', 'Стандартная переносимость алкоголя')
     else:

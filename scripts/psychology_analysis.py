@@ -46,12 +46,12 @@ PSYCHOLOGY_SNPS = {
         "description": "Регулирует настроение, тревожность, сон и импульсивность",
         "snps": {
             "rs25531": {
-                "gene": "SLC6A4 (5-HTTLPR)",
+                "gene": "SLC6A4 (rs25531)",
                 "description": "Транспортер серотонина - чувствительность к стрессу",
                 "interpretation": {
-                    "AA": ("high_sensitivity", "L/L - Высокая экспрессия транспортера, более устойчив к стрессу"),
-                    "AG": ("moderate_sensitivity", "L/S - Умеренная чувствительность к стрессу"),
-                    "GG": ("low_sensitivity", "S/S - Сниженная экспрессия, повышенная чувствительность к стрессу и негативным событиям"),
+                    "CC": ("high_sensitivity", "L(G)-вариант rs25531, две копии - сниженная экспрессия (как S/S), повышенная чувствительность к стрессу"),
+                    "CT": ("moderate_sensitivity", "Одна копия L(G) rs25531 - возможна сниженная экспрессия"),
+                    "TT": ("undetermined", "Обычный вариант rs25531 - не определяет длину 5-HTTLPR (S/L)"),
                 },
                 "impact": "Влияет на эмоциональную реактивность и восприимчивость к среде"
             },
@@ -96,9 +96,9 @@ PSYCHOLOGY_SNPS = {
                 "gene": "DRD4 -521C/T",
                 "description": "Рецептор дофамина D4 - новизна и СДВГ",
                 "interpretation": {
-                    "TT": ("high_novelty", "Повышенный поиск новизны и стимуляции"),
+                    "CC": ("high_novelty", "Повышенный поиск новизны и стимуляции"),
                     "CT": ("moderate_novelty", "Умеренный поиск новизны"),
-                    "CC": ("normal_novelty", "Стандартный уровень поиска новизны"),
+                    "TT": ("normal_novelty", "Стандартный уровень поиска новизны"),
                 },
                 "impact": "Влияет на потребность в стимуляции и новых впечатлениях"
             },
@@ -197,9 +197,9 @@ PSYCHOLOGY_SNPS = {
                 "gene": "SLC6A4",
                 "description": "Транспортер серотонина - депрессия при стрессе",
                 "interpretation": {
-                    "GG": ("higher_risk", "S/S - Повышенный риск депрессии при жизненных стрессах"),
-                    "AG": ("moderate_risk", "L/S - Умеренный риск"),
-                    "AA": ("lower_risk", "L/L - Более устойчив к депрессии"),
+                    "CC": ("higher_risk", "Две копии L(G) - сниженная экспрессия, повышенный риск депрессии при жизненных стрессах"),
+                    "CT": ("moderate_risk", "Одна копия L(G) - умеренный риск"),
+                    "TT": ("undetermined", "Обычный вариант rs25531 - не определяет длину 5-HTTLPR (S/L)"),
                 },
                 "impact": "Взаимодействие генов и среды в развитии депрессии"
             },
@@ -557,23 +557,23 @@ def determine_profile(results):
 
     for category, cat_results in results.items():
         for r in cat_results:
-            if r['snp_id'] == 'rs4680' and r['found']:
+            if r['snp_id'] == 'rs4680' and r['profile']:
                 comt_result = r
-            elif r['snp_id'] == 'rs53576' and r['found']:
+            elif r['snp_id'] == 'rs53576' and r['profile']:
                 oxtr_result = r
-            elif r['snp_id'] == 'rs6265' and r['found']:
+            elif r['snp_id'] == 'rs6265' and r['profile']:
                 bdnf_result = r
-            elif r['snp_id'] == 'rs25531' and r['found']:
+            elif r['snp_id'] == 'rs25531' and r['profile']:
                 slc6a4_result = r
-            elif r['snp_id'] == 'rs1360780' and r['found']:
+            elif r['snp_id'] == 'rs1360780' and r['profile']:
                 fkbp5_result = r
-            elif r['snp_id'] == 'rs1800497' and r['found']:
+            elif r['snp_id'] == 'rs1800497' and r['profile']:
                 drd2_result = r
-            elif r['snp_id'] == 'rs1799971' and r['found']:
+            elif r['snp_id'] == 'rs1799971' and r['profile']:
                 oprm1_result = r
-            elif r['snp_id'] == 'rs16969968' and r['found']:
+            elif r['snp_id'] == 'rs16969968' and r['profile']:
                 chrna5_result = r
-            elif r['snp_id'] == 'rs17070145' and r['found']:
+            elif r['snp_id'] == 'rs17070145' and r['profile']:
                 kibra_result = r
 
     # Determine COMT type (Warrior/Worrier)
@@ -618,10 +618,10 @@ def determine_profile(results):
 
     # Stress sensitivity
     stress_risk_score = 0
-    if slc6a4_result and slc6a4_result['genotype'] == 'GG':
+    if slc6a4_result and slc6a4_result['genotype'] == 'CC':
         stress_risk_score += 2
-        profile['risk_factors'].append('Чувствительность к негативным событиям (5-HTTLPR S/S)')
-    elif slc6a4_result and 'G' in slc6a4_result['genotype']:
+        profile['risk_factors'].append('Чувствительность к негативным событиям (SLC6A4 rs25531, L(G)/L(G))')
+    elif slc6a4_result and 'C' in slc6a4_result['genotype']:
         stress_risk_score += 1
 
     if fkbp5_result and fkbp5_result['genotype'] == 'TT':
@@ -636,6 +636,8 @@ def determine_profile(results):
 
     if stress_risk_score >= 3:
         profile['stress_sensitivity'] = 'high'
+    elif not (slc6a4_result and fkbp5_result and bdnf_result):
+        profile['stress_sensitivity'] = 'unknown'
     elif stress_risk_score <= 1:
         profile['stress_sensitivity'] = 'low'
 
@@ -661,14 +663,16 @@ def determine_profile(results):
 
     if addiction_score >= 3:
         profile['addiction_risk'] = 'elevated'
+    elif not (drd2_result and oprm1_result and chrna5_result):
+        profile['addiction_risk'] = 'unknown'
     elif addiction_score <= 1:
         profile['addiction_risk'] = 'low'
 
     # Depression risk
     depression_score = 0
-    if slc6a4_result and slc6a4_result['genotype'] == 'GG':
+    if slc6a4_result and slc6a4_result['genotype'] == 'CC':
         depression_score += 2
-    elif slc6a4_result and 'G' in slc6a4_result['genotype']:
+    elif slc6a4_result and 'C' in slc6a4_result['genotype']:
         depression_score += 1
 
     if bdnf_result and bdnf_result['genotype'] in ['TT', 'AA']:
@@ -681,6 +685,8 @@ def determine_profile(results):
 
     if depression_score >= 4:
         profile['depression_risk'] = 'elevated'
+    elif not (slc6a4_result and bdnf_result and comt_result):
+        profile['depression_risk'] = 'unknown'
     elif depression_score <= 1:
         profile['depression_risk'] = 'low'
 
@@ -751,13 +757,13 @@ def generate_report(results, profile):
     # Risk levels
     report.append("### Уровни риска\n")
 
-    stress_labels = {'high': 'Повышенный', 'moderate': 'Умеренный', 'low': 'Пониженный'}
-    addiction_labels = {'elevated': 'Повышенный', 'average': 'Средний', 'low': 'Пониженный'}
-    depression_labels = {'elevated': 'Повышенный', 'average': 'Средний', 'low': 'Пониженный'}
+    stress_labels = {'high': 'Повышенный', 'moderate': 'Умеренный', 'low': 'Пониженный', 'unknown': 'Недостаточно данных'}
+    addiction_labels = {'elevated': 'Повышенный', 'average': 'Средний', 'low': 'Пониженный', 'unknown': 'Недостаточно данных'}
+    depression_labels = {'elevated': 'Повышенный', 'average': 'Средний', 'low': 'Пониженный', 'unknown': 'Недостаточно данных'}
 
-    stress_emoji = {'high': '🔴', 'moderate': '🟡', 'low': '🟢'}
-    addiction_emoji = {'elevated': '🔴', 'average': '🟡', 'low': '🟢'}
-    depression_emoji = {'elevated': '🔴', 'average': '🟡', 'low': '🟢'}
+    stress_emoji = {'high': '🔴', 'moderate': '🟡', 'low': '🟢', 'unknown': '⚪'}
+    addiction_emoji = {'elevated': '🔴', 'average': '🟡', 'low': '🟢', 'unknown': '⚪'}
+    depression_emoji = {'elevated': '🔴', 'average': '🟡', 'low': '🟢', 'unknown': '⚪'}
 
     report.append(f"| Параметр | Уровень |")
     report.append(f"|----------|---------|")

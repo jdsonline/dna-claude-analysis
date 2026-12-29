@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from genome_path import find_genome_file
+from marker_ids import add_alternate_ids
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,14 +29,13 @@ REPRODUCTIVE_SNPS = {
                 "description": "Время менопаузы",
                 "risk_allele": "A",
                 "interpretation": {
-                    "AA": ("high", "Ранняя менопауза - значительно раньше среднего"),
-                    "AG": ("moderate", "Менопауза немного раньше среднего (~1 год)"),
-                    "GA": ("moderate", "Менопауза немного раньше среднего (~1 год)"),
+                    "AA": ("info", "Менопауза позже среднего"),
+                    "AG": ("info", "Менопауза немного позже среднего (~1 год)"),
                     "GG": ("normal", "Нормальное время менопаузы"),
                 }
             },
             "rs244715": {
-                "gene": "BRSK1",
+                "gene": "ZNF346",
                 "description": "Овариальный резерв",
                 "risk_allele": "C",
                 "interpretation": {
@@ -74,14 +74,13 @@ REPRODUCTIVE_SNPS = {
                 }
             },
             "rs13429458": {
-                "gene": "LHCGR",
-                "description": "Рецептор ЛГ/ХГ - чувствительность",
+                "gene": "THADA",
+                "description": "Ген риска СПКЯ",
                 "risk_allele": "A",
                 "interpretation": {
                     "AA": ("high", "Повышенный риск СПКЯ"),
-                    "AG": ("moderate", "Умеренно повышенный риск"),
-                    "GA": ("moderate", "Умеренно повышенный риск"),
-                    "GG": ("normal", "Обычный риск"),
+                    "AC": ("moderate", "Умеренно повышенный риск"),
+                    "CC": ("normal", "Обычный риск"),
                 }
             },
             "rs2479106": {
@@ -126,17 +125,11 @@ REPRODUCTIVE_SNPS = {
             "rs6025": {
                 "gene": "F5 Leiden",
                 "description": "Тромбофилия (риск тромбозов при беременности)",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("high", "Фактор V Лейден гомозигота - риск тромбозов 50x! Требуется антикоагуляция"),
-                    "AG": ("high", "Фактор V Лейден гетерозигота - риск тромбозов 5x, наблюдение обязательно"),
-                    "GA": ("high", "Фактор V Лейден гетерозигота - риск тромбозов 5x, наблюдение обязательно"),
-                    "AC": ("high", "Носитель Factor V Leiden - повышенный риск тромбозов"),
-                    "CA": ("high", "Носитель Factor V Leiden - повышенный риск тромбозов"),
-                    "GG": ("normal", "Нет мутации Factor V Leiden"),
+                    "TT": ("high", "Фактор V Лейден гомозигота - риск тромбозов 50x! Требуется антикоагуляция"),
+                    "CT": ("high", "Фактор V Лейден гетерозигота - риск тромбозов 5x, наблюдение обязательно"),
                     "CC": ("normal", "Нет мутации Factor V Leiden"),
-                    "CG": ("normal", "Нет мутации Factor V Leiden"),
-                    "GC": ("normal", "Нет мутации Factor V Leiden"),
                 }
             },
             "rs1799963": {
@@ -153,26 +146,21 @@ REPRODUCTIVE_SNPS = {
             "rs1801133": {
                 "gene": "MTHFR C677T",
                 "description": "Фолатный метаболизм - риск дефектов нервной трубки",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("high", "Сниженная активность MTHFR (~30%) - требуется метилфолат"),
-                    "CT": ("moderate", "Умеренно сниженная активность (~65%) - рекомендован метилфолат"),
-                    "TC": ("moderate", "Умеренно сниженная активность (~65%) - рекомендован метилфолат"),
-                    "AG": ("moderate", "Гетерозигота - умеренно сниженная активность"),
-                    "GA": ("moderate", "Гетерозигота - умеренно сниженная активность"),
-                    "CC": ("normal", "Нормальная активность MTHFR"),
-                    "AA": ("normal", "Нормальная активность MTHFR"),
+                    "AA": ("high", "Сниженная активность MTHFR (~30%) - требуется метилфолат"),
+                    "AG": ("moderate", "Умеренно сниженная активность (~65%) - рекомендован метилфолат"),
+                    "GG": ("normal", "Нормальная активность MTHFR"),
                 }
             },
             "rs1799889": {
                 "gene": "SERPINE1 (PAI-1)",
                 "description": "Риск преэклампсии и невынашивания",
-                "risk_allele": "G",
+                "risk_allele": "D",
                 "interpretation": {
-                    "GG": ("high", "4G/4G - повышенный риск преэклампсии и тромбозов"),
-                    "AG": ("moderate", "4G/5G - умеренный риск"),
-                    "GA": ("moderate", "4G/5G - умеренный риск"),
-                    "AA": ("normal", "5G/5G - нормальный риск"),
+                    "DD": ("high", "4G/4G - повышенный риск преэклампсии и тромбозов"),
+                    "DI": ("moderate", "4G/5G - умеренный риск"),
+                    "II": ("normal", "5G/5G - нормальный риск"),
                 }
             },
         }
@@ -212,23 +200,21 @@ REPRODUCTIVE_SNPS = {
             "rs10046": {
                 "gene": "CYP19A1",
                 "description": "Ароматаза - синтез эстрогенов",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("info", "Повышенная активность ароматазы, выше уровень эстрогенов"),
-                    "CT": ("info", "Средняя активность ароматазы"),
-                    "TC": ("info", "Средняя активность ароматазы"),
-                    "CC": ("info", "Сниженная активность ароматазы, ниже эстрогены"),
+                    "AA": ("info", "Повышенная активность ароматазы, выше уровень эстрогенов"),
+                    "AG": ("info", "Средняя активность ароматазы"),
+                    "GG": ("info", "Сниженная активность ароматазы, ниже эстрогены"),
                 }
             },
             "rs1056836": {
                 "gene": "CYP1B1",
                 "description": "4-OH эстрогены (потенциально генотоксичные)",
-                "risk_allele": "G",
+                "risk_allele": "C",
                 "interpretation": {
-                    "GG": ("moderate", "Val/Val - повышенное образование 4-OH эстрогенов, выше риск"),
+                    "CC": ("moderate", "Val/Val - повышенное образование 4-OH эстрогенов, выше риск"),
                     "CG": ("low", "Leu/Val - умеренное образование"),
-                    "GC": ("low", "Leu/Val - умеренное образование"),
-                    "CC": ("normal", "Leu/Leu - нормальный метаболизм эстрогенов"),
+                    "GG": ("normal", "Leu/Leu - нормальный метаболизм эстрогенов"),
                 }
             },
             "rs4680": {
@@ -264,32 +250,29 @@ REPRODUCTIVE_SNPS = {
                 "description": "Уровень SHBG и тестостерона",
                 "risk_allele": "T",
                 "interpretation": {
-                    "TT": ("info", "Низкий SHBG - выше биодоступный тестостерон"),
+                    "TT": ("info", "Высокий SHBG - ниже свободный тестостерон"),
                     "GT": ("info", "Средний SHBG"),
-                    "TG": ("info", "Средний SHBG"),
-                    "GG": ("info", "Высокий SHBG - ниже свободный тестостерон"),
+                    "GG": ("info", "Низкий SHBG - выше биодоступный тестостерон"),
                 }
             },
             "rs727428": {
                 "gene": "SHBG",
                 "description": "Уровень связывающего глобулина",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("info", "Низкий SHBG"),
-                    "AG": ("info", "Средний SHBG"),
-                    "GA": ("info", "Средний SHBG"),
-                    "GG": ("info", "Высокий SHBG"),
+                    "TT": ("info", "Низкий SHBG"),
+                    "CT": ("info", "Средний SHBG"),
+                    "CC": ("info", "Высокий SHBG"),
                 }
             },
             "rs10046": {
                 "gene": "CYP19A1",
                 "description": "Ароматаза - конверсия тестостерона в эстрогены",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("moderate", "Высокая ароматаза - больше конверсия в эстрогены"),
-                    "CT": ("info", "Средняя активность ароматазы"),
-                    "TC": ("info", "Средняя активность ароматазы"),
-                    "CC": ("info", "Низкая ароматаза - меньше конверсия"),
+                    "AA": ("moderate", "Высокая ароматаза - больше конверсия в эстрогены"),
+                    "AG": ("info", "Средняя активность ароматазы"),
+                    "GG": ("info", "Низкая ароматаза - меньше конверсия"),
                 }
             },
         }
@@ -298,40 +281,34 @@ REPRODUCTIVE_SNPS = {
     "fertility_male": {
         "name": "Мужская фертильность",
         "snps": {
-            "rs5934505": {
+            "rs10835638": {
                 "gene": "FSHB",
                 "description": "Фолликулостимулирующий гормон - сперматогенез",
                 "risk_allele": "T",
                 "interpretation": {
                     "TT": ("moderate", "Сниженная продукция ФСГ - возможно влияние на сперматогенез"),
-                    "CT": ("low", "Незначительное снижение ФСГ"),
-                    "TC": ("low", "Незначительное снижение ФСГ"),
-                    "CC": ("normal", "Нормальная продукция ФСГ"),
+                    "GT": ("low", "Незначительное снижение ФСГ"),
+                    "GG": ("normal", "Нормальная продукция ФСГ"),
                 }
             },
             "rs1801133": {
                 "gene": "MTHFR C677T",
                 "description": "Качество спермы и ДНК фрагментация",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("moderate", "Сниженное качество спермы, повышенная ДНК фрагментация"),
-                    "CT": ("low", "Незначительное влияние на качество"),
-                    "TC": ("low", "Незначительное влияние на качество"),
-                    "AG": ("low", "Незначительное влияние на качество спермы"),
-                    "GA": ("low", "Незначительное влияние на качество спермы"),
-                    "CC": ("normal", "Нормальное качество спермы"),
-                    "AA": ("normal", "Нормальное качество спермы"),
+                    "AA": ("moderate", "Сниженное качество спермы, повышенная ДНК фрагментация"),
+                    "AG": ("low", "Незначительное влияние на качество"),
+                    "GG": ("normal", "Нормальное качество спермы"),
                 }
             },
             "rs4880": {
                 "gene": "SOD2",
                 "description": "Антиоксидант - защита спермы от окислительного стресса",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("moderate", "Ala/Ala - сниженная защита от оксидативного стресса"),
-                    "CT": ("low", "Val/Ala - средняя защита"),
-                    "TC": ("low", "Val/Ala - средняя защита"),
-                    "CC": ("normal", "Val/Val - нормальная антиоксидантная защита"),
+                    "AA": ("moderate", "Val/Val - сниженная защита от оксидативного стресса"),
+                    "AG": ("low", "Val/Ala - средняя защита"),
+                    "GG": ("normal", "Ala/Ala - нормальная антиоксидантная защита"),
                 }
             },
         }
@@ -343,37 +320,31 @@ REPRODUCTIVE_SNPS = {
             "rs80357906": {
                 "gene": "BRCA1 (5382insC)",
                 "description": "Мутация BRCA1 - рак молочной железы и яичников",
-                "risk_allele": "C",
+                "risk_allele": "ins",
                 "interpretation": {
-                    "CC": ("high", "Носитель патогенной мутации BRCA1 - требуется генетическое консультирование!"),
-                    "CT": ("high", "Носитель патогенной мутации BRCA1 - требуется генетическое консультирование!"),
-                    "TC": ("high", "Носитель патогенной мутации BRCA1 - требуется генетическое консультирование!"),
-                    "TT": ("normal", "Нет мутации 5382insC"),
-                    "--": ("normal", "Нет мутации"),
+                    "DD": ("normal", "Нет мутации 5382insC"),
+                    "DI": ("high", "Носитель патогенной мутации BRCA1 - требуется генетическое консультирование!"),
+                    "II": ("high", "Носитель патогенной мутации BRCA1 - требуется генетическое консультирование!"),
                 }
             },
             "rs28897672": {
                 "gene": "BRCA1 (C61G)",
                 "description": "Мутация BRCA1 - высокопенетрантная",
-                "risk_allele": "T",
+                "risk_allele": "C",
                 "interpretation": {
-                    "TT": ("high", "Носитель патогенной мутации BRCA1!"),
-                    "GT": ("high", "Носитель патогенной мутации BRCA1!"),
-                    "TG": ("high", "Носитель патогенной мутации BRCA1!"),
-                    "GG": ("normal", "Нет мутации C61G"),
-                    "--": ("normal", "Нет мутации"),
+                    "AA": ("normal", "Нет мутации C61G"),
+                    "AC": ("high", "Носитель патогенной мутации BRCA1!"),
+                    "CC": ("high", "Носитель патогенной мутации BRCA1!"),
                 }
             },
             "rs80359550": {
                 "gene": "BRCA2 (6174delT)",
                 "description": "Мутация BRCA2 - рак молочной железы, яичников, простаты",
-                "risk_allele": "T",
+                "risk_allele": "del",
                 "interpretation": {
-                    "TT": ("high", "Носитель патогенной мутации BRCA2!"),
-                    "AT": ("high", "Носитель патогенной мутации BRCA2!"),
-                    "TA": ("high", "Носитель патогенной мутации BRCA2!"),
-                    "AA": ("normal", "Нет мутации 6174delT"),
-                    "--": ("normal", "Нет мутации"),
+                    "II": ("normal", "Нет мутации 6174delT"),
+                    "DI": ("high", "Носитель патогенной мутации BRCA2!"),
+                    "DD": ("high", "Носитель патогенной мутации BRCA2!"),
                 }
             },
         }
@@ -396,7 +367,7 @@ def load_genome():
                     'position': pos,
                     'genotype': genotype
                 }
-    return genome
+    return add_alternate_ids(genome)
 
 
 def normalize_genotype(genotype):
@@ -459,6 +430,11 @@ def determine_thrombophilia_status(results):
     if not factor_v or not prothrombin:
         return None
 
+    # One untested marker is not a negative result, but a found mutation still counts
+    if 'high' not in (factor_v['risk_level'], prothrombin['risk_level']) and not (
+            factor_v['risk_level'] and prothrombin['risk_level']):
+        return None
+
     fv_risk = factor_v.get('risk_level', 'normal')
     pt_risk = prothrombin.get('risk_level', 'normal')
 
@@ -466,7 +442,7 @@ def determine_thrombophilia_status(results):
     if fv_risk == 'high' and pt_risk == 'high':
         status = ('very_high', 'Комбинированная тромбофилия - ОЧЕНЬ высокий риск! Обязательна антикоагуляция при беременности')
     elif fv_risk == 'high' or pt_risk == 'high':
-        if factor_v.get('genotype', '') in ['AA']:
+        if factor_v.get('genotype', '') == 'TT':
             status = ('very_high', 'Гомозигота Factor V Leiden - риск тромбозов 50x')
         else:
             status = ('high', 'Носительство тромбофилии - требуется наблюдение гематолога при беременности')
@@ -492,14 +468,14 @@ def determine_estrogen_risk(results):
         elif r['snp_id'] == 'rs4680':
             comt = r
 
-    if not cyp1b1 or not comt:
+    if not cyp1b1 or not comt or not cyp1b1['risk_level'] or not comt['risk_level']:
         return None
 
-    # CYP1B1 GG = high 4-OH, COMT AA = slow methylation = worst combination
-    cyp1b1_high = cyp1b1.get('genotype', '') in ['GG', 'CG', 'GC']
+    # CYP1B1 CC (plus strand, Val/Val) = high 4-OH, COMT AA = slow methylation = worst combination
+    cyp1b1_high = cyp1b1.get('genotype', '') in ['CC', 'CG', 'GC']
     comt_slow = comt.get('genotype', '') in ['AA', 'AG', 'GA']
 
-    if cyp1b1.get('genotype', '') == 'GG' and comt.get('genotype', '') == 'AA':
+    if cyp1b1.get('genotype', '') == 'CC' and comt.get('genotype', '') == 'AA':
         status = ('high', 'Неблагоприятный профиль: высокие 4-OH эстрогены + медленное выведение')
     elif cyp1b1_high and comt_slow:
         status = ('moderate', 'Умеренный риск: повышенные 4-OH эстрогены, замедленное метилирование')
@@ -675,9 +651,10 @@ def generate_summary_report(all_results, genome):
             report.append(f"- **ВНИМАНИЕ:** {r['gene']} ({r['genotype']}) - {r['interpretation']}")
 
     if not brca_risk:
-        found_brca = [r for r in brca_results if r['found']]
+        found_brca = [r for r in brca_results if r['risk_level']]
         if found_brca:
-            report.append("- Патогенные мутации BRCA1/BRCA2 не обнаружены")
+            report.append(f"- Проверено мутаций: {len(found_brca)} из {len(brca_results)}, эти мутации не обнаружены")
+            report.append("- Это НЕ исключает другие мутации BRCA1/BRCA2 - нужен клинический тест")
         else:
             report.append("- Маркеры BRCA не найдены в геноме (требуется расширенное тестирование)")
 

@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from genome_path import find_genome_file
+from marker_ids import ALTERNATE_IDS
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -504,12 +505,6 @@ HEALTH_SNPS = {
             },
         }
     }
-}
-
-
-# rsID -> 23andMe internal id
-ALTERNATE_IDS = {
-    "rs1799963": "i3002432",  # Prothrombin G20210A, chr11:46761055 (build 37)
 }
 
 

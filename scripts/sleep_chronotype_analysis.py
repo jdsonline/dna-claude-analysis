@@ -27,23 +27,21 @@ SLEEP_SNPS = {
             "rs1801260": {
                 "gene": "CLOCK",
                 "description": "Master circadian clock gene - morning/evening preference",
-                "risk_allele": "C",
+                "risk_allele": "G",
                 "interpretation": {
-                    "TT": ("morning", "Morning person (lark) - natural early riser"),
-                    "TC": ("intermediate", "Intermediate chronotype - flexible schedule"),
-                    "CT": ("intermediate", "Intermediate chronotype - flexible schedule"),
-                    "CC": ("evening", "Evening person (owl) - natural night owl"),
+                    "AA": ("morning", "Morning person (lark) - natural early riser"),
+                    "AG": ("intermediate", "Intermediate chronotype - flexible schedule"),
+                    "GG": ("evening", "Evening person (owl) - natural night owl"),
                 }
             },
             "rs2304672": {
                 "gene": "PER2",
                 "description": "Period circadian protein 2 - circadian rhythm regulation",
-                "risk_allele": "G",
+                "risk_allele": "C",
                 "interpretation": {
-                    "CC": ("normal", "Typical circadian rhythm"),
-                    "CG": ("delayed", "Slightly delayed circadian phase"),
-                    "GC": ("delayed", "Slightly delayed circadian phase"),
-                    "GG": ("delayed", "Delayed sleep phase tendency - later sleep times"),
+                    "GG": ("normal", "Typical circadian rhythm"),
+                    "CG": ("intermediate", "One copy of the morning-preference variant (C111G)"),
+                    "CC": ("morning", "Morning preference (C111G) - earlier sleep phase"),
                 }
             },
             "rs228697": {
@@ -69,10 +67,9 @@ SLEEP_SNPS = {
                 "description": "Adenosine deaminase - adenosine metabolism affects sleep depth",
                 "risk_allele": "T",
                 "interpretation": {
-                    "CC": ("deep", "Deep sleeper - less sensitive to disturbances"),
-                    "CT": ("average", "Average sleep depth"),
-                    "TC": ("average", "Average sleep depth"),
-                    "TT": ("light", "Light sleeper - more sensitive to disturbances"),
+                    "TT": ("deep", "Deeper sleep - more slow-wave sleep"),
+                    "CT": ("deep", "Deeper sleep - more slow-wave sleep"),
+                    "CC": ("average", "Average sleep depth"),
                 }
             },
             "rs5751876": {
@@ -98,10 +95,9 @@ SLEEP_SNPS = {
                 "description": "Paired box 8 - associated with sleep duration",
                 "risk_allele": "G",
                 "interpretation": {
-                    "AA": ("long", "Tendency for longer sleep duration (>8h)"),
+                    "GG": ("long", "Tendency for longer sleep duration (>8h)"),
                     "AG": ("average", "Average sleep duration needs (~7-8h)"),
-                    "GA": ("average", "Average sleep duration needs (~7-8h)"),
-                    "GG": ("short", "Short sleeper tendency (<7h may be sufficient)"),
+                    "AA": ("short", "Short sleeper tendency (<7h may be sufficient)"),
                 }
             },
             "rs11046205": {
@@ -156,9 +152,8 @@ SLEEP_SNPS = {
                 "description": "Meis homeobox 1 - strongest genetic factor for RLS",
                 "risk_allele": "G",
                 "interpretation": {
-                    "AA": ("low", "Low risk for restless legs syndrome"),
-                    "AG": ("moderate", "Moderate risk for RLS (~1.5x)"),
-                    "GA": ("moderate", "Moderate risk for RLS (~1.5x)"),
+                    "TT": ("low", "Low risk for restless legs syndrome"),
+                    "GT": ("moderate", "Moderate risk for RLS (~1.5x)"),
                     "GG": ("high", "Elevated risk for restless legs syndrome (~2x)"),
                 }
             },
@@ -185,9 +180,8 @@ SLEEP_SNPS = {
                 "description": "MEIS1 insomnia variant - sleep onset difficulty",
                 "risk_allele": "T",
                 "interpretation": {
-                    "CC": ("low", "Lower genetic risk for insomnia"),
-                    "CT": ("moderate", "Moderate insomnia susceptibility"),
-                    "TC": ("moderate", "Moderate insomnia susceptibility"),
+                    "GG": ("low", "Lower genetic risk for insomnia"),
+                    "GT": ("moderate", "Moderate insomnia susceptibility"),
                     "TT": ("high", "Higher genetic susceptibility to insomnia"),
                 }
             },
@@ -452,7 +446,7 @@ def determine_caffeine_impact(results):
                 metabolism = 'fast'
             elif r['status'] == 'slow':
                 metabolism = 'slow'
-            else:
+            elif r['status'] == 'intermediate':
                 metabolism = 'intermediate'
 
         if r['snp_id'] == 'rs5751876' and 'sensitivity' in (r['status'] or ''):
@@ -464,10 +458,10 @@ def determine_caffeine_impact(results):
                 sensitivity = 'moderate'
 
     # Determine cutoff recommendation
-    if metabolism == 'slow' or sensitivity == 'high':
-        cutoff_recommendation = 'Avoid caffeine after 12:00 PM (noon) - prolonged effects likely'
-    elif metabolism == 'slow' and sensitivity == 'high':
+    if metabolism == 'slow' and sensitivity == 'high':
         cutoff_recommendation = 'Avoid caffeine after 10:00 AM - very sensitive to caffeine effects'
+    elif metabolism == 'slow' or sensitivity == 'high':
+        cutoff_recommendation = 'Avoid caffeine after 12:00 PM (noon) - prolonged effects likely'
     elif metabolism == 'fast' and sensitivity == 'low':
         cutoff_recommendation = 'Caffeine cutoff by 4:00 PM should be sufficient'
     elif metabolism == 'fast':

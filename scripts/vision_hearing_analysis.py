@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from genome_path import find_genome_file
+from marker_ids import add_alternate_ids
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,14 +32,12 @@ VISION_SNPS = {
                 "risk_allele": "A",
                 "interpretation": {
                     "AA": ("high", "Increased myopia risk (homozygous)", "Повышенный риск миопии (гомозигота)"),
-                    "AG": ("moderate", "Moderate myopia risk", "Умеренный риск миопии"),
-                    "AC": ("moderate", "Moderate myopia risk", "Умеренный риск миопии"),
-                    "GG": ("normal", "Normal myopia risk", "Нормальный риск"),
-                    "CC": ("normal", "Normal myopia risk", "Нормальный риск"),
+                    "AT": ("moderate", "Moderate myopia risk", "Умеренный риск миопии"),
+                    "TT": ("normal", "Normal myopia risk", "Нормальный риск"),
                 }
             },
             "rs634990": {
-                "gene": "RASGRF1",
+                "gene": "GJD2 (15q14)",
                 "description": "Myopia development",
                 "description_ru": "Развитие миопии",
                 "risk_allele": "C",
@@ -49,14 +48,14 @@ VISION_SNPS = {
                 }
             },
             "rs17412774": {
-                "gene": "ZNF644",
+                "gene": "2q22.3",
                 "description": "High myopia susceptibility",
                 "description_ru": "Предрасположенность к высокой миопии",
                 "risk_allele": "A",
                 "interpretation": {
                     "AA": ("high", "High risk of severe myopia", "Высокий риск тяжелой миопии"),
-                    "AG": ("moderate", "Moderate risk of high myopia", "Умеренный риск высокой миопии"),
-                    "GG": ("normal", "Normal risk", "Нормальный риск"),
+                    "AC": ("moderate", "Moderate risk of high myopia", "Умеренный риск высокой миопии"),
+                    "CC": ("normal", "Normal risk", "Нормальный риск"),
                 }
             },
         }
@@ -98,12 +97,11 @@ VISION_SNPS = {
                 "gene": "SIX6",
                 "description": "Primary open-angle glaucoma risk",
                 "description_ru": "Риск первичной открытоугольной глаукомы",
-                "risk_allele": "C",
+                "risk_allele": "T",
                 "interpretation": {
-                    "CC": ("high", "Increased glaucoma risk", "Повышенный риск глаукомы"),
+                    "TT": ("high", "Increased glaucoma risk", "Повышенный риск глаукомы"),
                     "CT": ("moderate", "Moderate glaucoma risk", "Умеренный риск глаукомы"),
-                    "TC": ("moderate", "Moderate glaucoma risk", "Умеренный риск глаукомы"),
-                    "TT": ("normal", "Normal glaucoma risk", "Нормальный риск глаукомы"),
+                    "CC": ("normal", "Normal glaucoma risk", "Нормальный риск глаукомы"),
                 }
             },
             "rs4656461": {
@@ -121,19 +119,18 @@ VISION_SNPS = {
         }
     },
     "cataracts": {
-        "name": "Cataracts",
-        "name_ru": "Катаракта",
+        "name": "Exfoliation Syndrome (cataract and glaucoma risk)",
+        "name_ru": "Эксфолиативный синдром (риск катаракты и глаукомы)",
         "snps": {
             "rs2165241": {
-                "gene": "EPHA2",
-                "description": "Age-related cataract susceptibility",
-                "description_ru": "Предрасположенность к возрастной катаракте",
+                "gene": "LOXL1",
+                "description": "Exfoliation syndrome (LOXL1 intron 1)",
+                "description_ru": "Эксфолиативный синдром (интрон 1 LOXL1)",
                 "risk_allele": "T",
                 "interpretation": {
-                    "TT": ("high", "Increased cataract risk", "Повышенный риск катаракты"),
-                    "CT": ("moderate", "Moderate cataract risk", "Умеренный риск катаракты"),
-                    "TC": ("moderate", "Moderate cataract risk", "Умеренный риск катаракты"),
-                    "CC": ("normal", "Normal cataract risk", "Нормальный риск катаракты"),
+                    "TT": ("high", "Increased exfoliation syndrome risk", "Повышенный риск эксфолиативного синдрома"),
+                    "CT": ("moderate", "Moderate exfoliation syndrome risk", "Умеренный риск эксфолиативного синдрома"),
+                    "CC": ("normal", "Normal risk", "Нормальный риск"),
                 }
             },
             "rs1048661": {
@@ -157,28 +154,15 @@ HEARING_SNPS = {
         "name": "Age-Related Hearing Loss (Presbycusis)",
         "name_ru": "Возрастная потеря слуха (пресбиакузис)",
         "snps": {
-            "rs7598759": {
+            "rs11928865": {
                 "gene": "GRM7",
                 "description": "Glutamate receptor - hearing sensitivity",
                 "description_ru": "Глутаматный рецептор - чувствительность слуха",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("high", "Increased risk of age-related hearing loss", "Повышенный риск возрастной потери слуха"),
-                    "AG": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "GA": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "GG": ("normal", "Normal risk", "Нормальный риск"),
-                }
-            },
-            "rs11928865": {
-                "gene": "GRHL2",
-                "description": "Cochlear hair cell function",
-                "description_ru": "Функция волосковых клеток улитки",
-                "risk_allele": "A",
-                "interpretation": {
-                    "AA": ("high", "Increased hearing loss risk", "Повышенный риск потери слуха"),
-                    "AG": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "GA": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "GG": ("normal", "Normal risk", "Нормальный риск"),
+                    "TT": ("high", "Increased hearing loss risk", "Повышенный риск потери слуха"),
+                    "AT": ("moderate", "Moderate risk", "Умеренный риск"),
+                    "AA": ("normal", "Normal risk", "Нормальный риск"),
                 }
             },
         }
@@ -191,15 +175,11 @@ HEARING_SNPS = {
                 "gene": "GJB2 (35delG)",
                 "description": "Most common cause of hereditary deafness",
                 "description_ru": "Наиболее частая причина наследственной глухоты",
-                "risk_allele": "delG",
+                "risk_allele": "del",
                 "interpretation": {
-                    "--": ("high", "Homozygous 35delG - congenital deafness", "Гомозигота 35delG - врожденная глухота"),
-                    "D": ("high", "Carrier of 35delG mutation - hearing loss risk", "Носитель мутации 35delG - риск потери слуха"),
-                    "DI": ("moderate", "Heterozygous carrier of 35delG", "Гетерозиготный носитель 35delG"),
                     "II": ("normal", "Not a carrier of 35delG", "Не носитель 35delG"),
-                    "GG": ("normal", "Not a carrier of 35delG", "Не носитель 35delG"),
-                    "CC": ("normal", "Not a carrier of 35delG", "Не носитель 35delG"),
-                    "CG": ("normal", "Not a carrier of 35delG", "Не носитель 35delG"),
+                    "DI": ("moderate", "Heterozygous carrier of 35delG", "Гетерозиготный носитель 35delG"),
+                    "DD": ("high", "Homozygous 35delG - congenital deafness", "Гомозигота 35delG - врожденная глухота"),
                 }
             },
         }
@@ -208,31 +188,15 @@ HEARING_SNPS = {
         "name": "Noise-Induced Hearing Loss (NIHL)",
         "name_ru": "Шумовая потеря слуха",
         "snps": {
-            "rs7598759": {
-                "gene": "GRM7",
-                "description": "Susceptibility to noise damage",
-                "description_ru": "Восприимчивость к шумовым повреждениям",
-                "risk_allele": "A",
-                "interpretation": {
-                    "AA": ("high", "Increased NIHL susceptibility", "Повышенная восприимчивость к NIHL"),
-                    "AG": ("moderate", "Moderate NIHL susceptibility", "Умеренная восприимчивость"),
-                    "GA": ("moderate", "Moderate NIHL susceptibility", "Умеренная восприимчивость"),
-                    "GG": ("normal", "Normal susceptibility", "Нормальная восприимчивость"),
-                }
-            },
             "rs4880": {
                 "gene": "SOD2 (Ala16Val)",
                 "description": "Oxidative stress protection in cochlea",
                 "description_ru": "Защита от окислительного стресса в улитке",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "TT": ("high", "Reduced antioxidant protection - NIHL risk", "Сниженная антиоксидантная защита - риск NIHL"),
-                    "CT": ("moderate", "Moderate antioxidant protection", "Умеренная антиоксидантная защита"),
-                    "TC": ("moderate", "Moderate antioxidant protection", "Умеренная антиоксидантная защита"),
-                    "AT": ("moderate", "Moderate antioxidant protection", "Умеренная антиоксидантная защита"),
-                    "TA": ("moderate", "Moderate antioxidant protection", "Умеренная антиоксидантная защита"),
-                    "CC": ("normal", "Good antioxidant protection", "Хорошая антиоксидантная защита"),
-                    "AA": ("normal", "Good antioxidant protection (Ala/Ala)", "Хорошая антиоксидантная защита (Ala/Ala)"),
+                    "AA": ("high", "Reduced antioxidant protection - NIHL risk", "Сниженная антиоксидантная защита - риск NIHL"),
+                    "AG": ("moderate", "Moderate antioxidant protection", "Умеренная антиоксидантная защита"),
+                    "GG": ("normal", "Good antioxidant protection", "Хорошая антиоксидантная защита"),
                 }
             },
         }
@@ -242,15 +206,14 @@ HEARING_SNPS = {
         "name_ru": "Отосклероз",
         "snps": {
             "rs39399": {
-                "gene": "TGFB1",
+                "gene": "RELN",
                 "description": "Abnormal bone remodeling in middle ear",
                 "description_ru": "Аномальное ремоделирование кости среднего уха",
-                "risk_allele": "C",
+                "risk_allele": "G",
                 "interpretation": {
-                    "CC": ("high", "Increased otosclerosis risk", "Повышенный риск отосклероза"),
-                    "CT": ("moderate", "Moderate otosclerosis risk", "Умеренный риск отосклероза"),
-                    "TC": ("moderate", "Moderate otosclerosis risk", "Умеренный риск отосклероза"),
-                    "TT": ("normal", "Normal risk", "Нормальный риск"),
+                    "GG": ("high", "Increased otosclerosis risk", "Повышенный риск отосклероза"),
+                    "AG": ("moderate", "Moderate otosclerosis risk", "Умеренный риск отосклероза"),
+                    "AA": ("normal", "Normal risk", "Нормальный риск"),
                 }
             },
         }
@@ -260,15 +223,14 @@ HEARING_SNPS = {
         "name_ru": "Болезнь Меньера",
         "snps": {
             "rs4947296": {
-                "gene": "NFKB1",
+                "gene": "6p21.33 (TWEAK/Fn14)",
                 "description": "Inflammatory response in inner ear",
                 "description_ru": "Воспалительная реакция во внутреннем ухе",
-                "risk_allele": "T",
+                "risk_allele": "C",
                 "interpretation": {
-                    "TT": ("high", "Increased Meniere's disease risk", "Повышенный риск болезни Меньера"),
+                    "CC": ("high", "Increased Meniere's disease risk", "Повышенный риск болезни Меньера"),
                     "CT": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "TC": ("moderate", "Moderate risk", "Умеренный риск"),
-                    "CC": ("normal", "Normal risk", "Нормальный риск"),
+                    "TT": ("normal", "Normal risk", "Нормальный риск"),
                 }
             },
         }
@@ -288,7 +250,7 @@ def load_genome():
                 rsid = parts[0]
                 genotype = parts[3]
                 genome[rsid] = genotype
-    return genome
+    return add_alternate_ids(genome)
 
 
 def analyze_vision(genome):
@@ -471,7 +433,12 @@ def calculate_amd_risk(vision_results):
         "risk_category": "Unknown"
     }
 
-    if combined_risk >= 10:
+    if not cfh_genotype or not arms2_genotype:
+        # A missing marker would otherwise count as 1x and look like normal risk
+        risk_assessment["risk_category_ru"] = "Неизвестно"
+        risk_assessment["recommendation"] = "Not enough data: both CFH and ARMS2 are needed"
+        risk_assessment["recommendation_ru"] = "Недостаточно данных: нужны оба маркера, CFH и ARMS2"
+    elif combined_risk >= 10:
         risk_assessment["risk_category"] = "Very High"
         risk_assessment["risk_category_ru"] = "Очень высокий"
         risk_assessment["recommendation"] = "Regular ophthalmologic screening strongly recommended"

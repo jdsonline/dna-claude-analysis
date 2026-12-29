@@ -9,6 +9,7 @@ from datetime import datetime
 from collections import defaultdict
 
 from genome_path import find_genome_file
+from marker_ids import add_alternate_ids
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -36,10 +37,8 @@ PHYSICAL_SNPS = {
                 "gene": "OCA2",
                 "description": "Модификатор цвета глаз",
                 "interpretation": {
-                    "GG": ("standard", "Стандартный вариант"),
-                    "AG": ("modifier", "Может осветлять карий цвет"),
-                    "AA": ("green_modifier", "Часто связан с зелёными глазами"),
-                    "CT": ("modifier", "Может модифицировать цвет"),
+                    "CC": ("standard", "Стандартный вариант"),
+                    "CT": ("modifier", "Может осветлять карий цвет"),
                     "TT": ("green_modifier", "Часто связан с зелёными глазами"),
                 }
             },
@@ -56,9 +55,9 @@ PHYSICAL_SNPS = {
                 "gene": "SLC45A2",
                 "description": "Пигментация глаз и кожи",
                 "interpretation": {
-                    "GG": ("dark", "Тёмная пигментация (типично для африканцев/азиатов)"),
+                    "GG": ("light", "Светлая пигментация (типично для европейцев)"),
                     "CG": ("mixed", "Смешанная пигментация"),
-                    "CC": ("light", "Светлая пигментация (типично для европейцев)"),
+                    "CC": ("dark", "Тёмная пигментация (типично для африканцев/азиатов)"),
                 }
             },
             "rs1393350": {
@@ -131,9 +130,9 @@ PHYSICAL_SNPS = {
                 "gene": "TCHH",
                 "description": "Кудрявость волос",
                 "interpretation": {
-                    "AA": ("straight", "Прямые волосы"),
+                    "TT": ("straight", "Прямые волосы"),
                     "AT": ("wavy", "Волнистые волосы"),
-                    "TT": ("curly", "Кудрявые волосы"),
+                    "AA": ("curly", "Кудрявые волосы"),
                 }
             },
             "rs3827760": {
@@ -143,9 +142,6 @@ PHYSICAL_SNPS = {
                     "AA": ("thin", "Тонкие волосы (европейский вариант)"),
                     "AG": ("intermediate", "Средняя толщина"),
                     "GG": ("thick", "Толстые, жёсткие волосы (азиатский вариант)"),
-                    "CC": ("thin", "Тонкие волосы"),
-                    "CT": ("intermediate", "Средняя толщина"),
-                    "TT": ("thick", "Толстые волосы"),
                 }
             },
         }
@@ -155,12 +151,12 @@ PHYSICAL_SNPS = {
         "name": "Облысение (мужское)",
         "snps": {
             "rs2180439": {
-                "gene": "HDAC9",
+                "gene": "20p11 (PAX1/FOXA2)",
                 "description": "Андрогенная алопеция",
                 "interpretation": {
-                    "CC": ("high_risk", "Повышенный риск раннего облысения"),
+                    "TT": ("high_risk", "Повышенный риск раннего облысения"),
                     "CT": ("moderate_risk", "Умеренный риск облысения"),
-                    "TT": ("low_risk", "Низкий риск раннего облысения"),
+                    "CC": ("low_risk", "Низкий риск раннего облысения"),
                 }
             },
             "rs6625163": {
@@ -168,8 +164,10 @@ PHYSICAL_SNPS = {
                 "description": "Андрогенная алопеция (X-хромосома)",
                 "interpretation": {
                     "AA": ("high_risk", "Повышенный риск облысения"),
-                    "AC": ("moderate_risk", "Умеренный риск"),
-                    "CC": ("low_risk", "Низкий риск облысения"),
+                    "AG": ("moderate_risk", "Умеренный риск"),
+                    "GG": ("low_risk", "Низкий риск облысения"),
+                    "A": ("high_risk", "Повышенный риск облысения"),
+                    "G": ("low_risk", "Низкий риск облысения"),
                 }
             },
         }
@@ -191,9 +189,9 @@ PHYSICAL_SNPS = {
                 "gene": "SLC45A2",
                 "description": "Пигментация кожи",
                 "interpretation": {
-                    "GG": ("dark", "Тёмная пигментация"),
+                    "GG": ("light", "Светлая кожа"),
                     "CG": ("intermediate", "Промежуточная"),
-                    "CC": ("light", "Светлая кожа"),
+                    "CC": ("dark", "Тёмная пигментация"),
                 }
             },
         }
@@ -221,9 +219,9 @@ PHYSICAL_SNPS = {
                 "gene": "ABCC11",
                 "description": "Тип ушной серы и запах тела",
                 "interpretation": {
-                    "CC": ("dry", "Сухая ушная сера (азиатский тип), меньше запаха тела"),
+                    "TT": ("dry", "Сухая ушная сера (азиатский тип), меньше запаха тела"),
                     "CT": ("intermediate", "Промежуточный тип"),
-                    "TT": ("wet", "Влажная ушная сера (европейский тип), обычный запах тела"),
+                    "CC": ("wet", "Влажная ушная сера (европейский тип), обычный запах тела"),
                 }
             },
         }
@@ -236,9 +234,9 @@ PHYSICAL_SNPS = {
                 "gene": "Около ZEB2",
                 "description": "Чихание от яркого света",
                 "interpretation": {
-                    "CC": ("no_achoo", "Нет светового рефлекса"),
-                    "CT": ("mild_achoo", "Слабый световой рефлекс"),
-                    "TT": ("achoo", "Чихание при взгляде на яркий свет"),
+                    "CC": ("info", "Маркер связан с рефлексом, но направление эффекта в исследованиях не согласовано"),
+                    "CT": ("info", "Маркер связан с рефлексом, но направление эффекта в исследованиях не согласовано"),
+                    "TT": ("info", "Маркер связан с рефлексом, но направление эффекта в исследованиях не согласовано"),
                 }
             },
         }
@@ -260,9 +258,9 @@ PHYSICAL_SNPS = {
                 "gene": "OR6A2",
                 "description": "Восприятие кориандра (кинзы)",
                 "interpretation": {
-                    "AA": ("soap", "Кориандр пахнет мылом"),
+                    "CC": ("soap", "Кориандр пахнет мылом"),
                     "AC": ("mild_soap", "Слабое восприятие мыльного вкуса"),
-                    "CC": ("normal", "Нормальное восприятие кориандра - травяной аромат"),
+                    "AA": ("normal", "Нормальное восприятие кориандра - травяной аромат"),
                 }
             },
         }
@@ -285,7 +283,7 @@ def load_genome():
                     'position': pos,
                     'genotype': genotype
                 }
-    return genome
+    return add_alternate_ids(genome)
 
 
 def analyze_traits(genome):
@@ -373,10 +371,10 @@ def predict_eye_color(results):
     # Modify with SLC45A2 rs16891982
     slc45a2 = eye_results.get('rs16891982', {})
     slc45a2_gt = slc45a2.get('genotype', '')
-    if slc45a2_gt == 'CC':
+    if slc45a2_gt == 'GG':
         blue_prob += 0.05
         green_prob += 0.02
-    elif slc45a2_gt == 'GG':
+    elif slc45a2_gt == 'CC':
         brown_prob += 0.15
         blue_prob -= 0.10
 

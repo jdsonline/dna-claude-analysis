@@ -10,6 +10,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from genome_path import find_genome_file
+from marker_ids import add_alternate_ids
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,24 +34,20 @@ CARRIER_SNPS = {
                 "description": "Наиболее частая мутация муковисцидоза (70% случаев)",
                 "risk_allele": "del",
                 "interpretation": {
-                    "--": ("carrier", "Носитель F508del - делеция обнаружена"),
-                    "CTT": ("normal", "Норма - нет делеции"),
-                    "CT": ("carrier", "Возможный носитель (гетерозигота)"),
                     "II": ("normal", "Инсерция - норма"),
                     "DI": ("carrier", "Носитель делеции"),
                     "DD": ("affected", "Гомозигота по делеции - возможен муковисцидоз"),
                 }
             },
-            "rs121909005": {
+            "rs113993959": {
                 "gene": "CFTR",
                 "mutation": "G542X (p.Gly542Ter)",
                 "description": "Стоп-мутация, 2-3% случаев муковисцидоза",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("affected", "Гомозигота G542X - муковисцидоз"),
-                    "AG": ("carrier", "Носитель G542X"),
-                    "GA": ("carrier", "Носитель G542X"),
                     "GG": ("normal", "Норма - нет мутации G542X"),
+                    "GT": ("carrier", "Носитель G542X"),
+                    "TT": ("affected", "Гомозигота G542X - муковисцидоз"),
                 }
             },
         }
@@ -65,12 +62,11 @@ CARRIER_SNPS = {
                 "gene": "HBB",
                 "mutation": "HbS (p.Glu6Val)",
                 "description": "Мутация серповидноклеточной анемии",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "AA": ("normal", "Норма - нормальный гемоглобин HbA"),
+                    "TT": ("normal", "Норма - нормальный гемоглобин HbA"),
                     "AT": ("carrier", "Носитель HbS - серповидноклеточный признак (защита от малярии)"),
-                    "TA": ("carrier", "Носитель HbS - серповидноклеточный признак (защита от малярии)"),
-                    "TT": ("affected", "Серповидноклеточная анемия (HbSS) - требуется медицинское наблюдение"),
+                    "AA": ("affected", "Серповидноклеточная анемия (HbSS) - требуется медицинское наблюдение"),
                 }
             },
         }
@@ -81,20 +77,26 @@ CARRIER_SNPS = {
         "inheritance": "Аутосомно-рецессивное",
         "frequency": "1/30 носителей среди ашкеназских евреев",
         "snps": {
-            "rs80338939": {
+            "rs387906309": {
                 "gene": "HEXA",
-                "mutation": "IVS12+1G>C / 1278insTATC",
-                "description": "Мутация болезни Тея-Сакса",
-                "risk_allele": "T",
+                "mutation": "1278insTATC",
+                "description": "Самая частая мутация болезни Тея-Сакса у ашкеназов",
+                "risk_allele": "ins",
+                "interpretation": {
+                    "DD": ("normal", "Норма - нет мутации"),
+                    "DI": ("carrier", "Носитель мутации Тея-Сакса"),
+                    "II": ("affected", "Гомозигота - болезнь Тея-Сакса"),
+                }
+            },
+            "rs147324677": {
+                "gene": "HEXA",
+                "mutation": "IVS12+1G>C",
+                "description": "Мутация сплайсинга, болезнь Тея-Сакса",
+                "risk_allele": "G",
                 "interpretation": {
                     "CC": ("normal", "Норма - нет мутации"),
-                    "CT": ("carrier", "Носитель мутации Тея-Сакса"),
-                    "TC": ("carrier", "Носитель мутации Тея-Сакса"),
-                    "TT": ("affected", "Гомозигота - болезнь Тея-Сакса"),
-                    "GG": ("normal", "Норма"),
-                    "AG": ("carrier", "Возможный носитель"),
-                    "GA": ("carrier", "Возможный носитель"),
-                    "AA": ("affected", "Возможна болезнь Тея-Сакса"),
+                    "CG": ("carrier", "Носитель мутации Тея-Сакса"),
+                    "GG": ("affected", "Гомозигота - болезнь Тея-Сакса"),
                 }
             },
         }
@@ -109,16 +111,11 @@ CARRIER_SNPS = {
                 "gene": "GBA",
                 "mutation": "N370S (p.Asn409Ser)",
                 "description": "Наиболее частая мутация болезни Гоше тип 1",
-                "risk_allele": "A",
+                "risk_allele": "C",
                 "interpretation": {
-                    "GG": ("normal", "Норма - нет мутации N370S"),
-                    "AG": ("carrier", "Носитель N370S - болезнь Гоше тип 1"),
-                    "GA": ("carrier", "Носитель N370S - болезнь Гоше тип 1"),
-                    "AA": ("affected", "Гомозигота N370S - болезнь Гоше тип 1"),
-                    "CC": ("normal", "Норма"),
-                    "CT": ("carrier", "Возможный носитель"),
-                    "TC": ("carrier", "Возможный носитель"),
-                    "TT": ("affected", "Возможна болезнь Гоше"),
+                    "TT": ("normal", "Норма - нет мутации N370S"),
+                    "CT": ("carrier", "Носитель N370S - болезнь Гоше тип 1"),
+                    "CC": ("affected", "Гомозигота N370S - болезнь Гоше тип 1"),
                 }
             },
         }
@@ -135,13 +132,9 @@ CARRIER_SNPS = {
                 "description": "Наиболее частая причина наследственной глухоты у европейцев",
                 "risk_allele": "del",
                 "interpretation": {
-                    "--": ("carrier", "Носитель 35delG"),
-                    "GG": ("normal", "Норма - нет делеции 35delG"),
-                    "G-": ("carrier", "Носитель делеции 35delG"),
-                    "-G": ("carrier", "Носитель делеции 35delG"),
-                    "CC": ("normal", "Норма"),
-                    "CT": ("carrier", "Возможный носитель"),
-                    "TT": ("affected", "Возможна глухота"),
+                    "II": ("normal", "Норма - нет делеции 35delG"),
+                    "DI": ("carrier", "Носитель делеции 35delG"),
+                    "DD": ("affected", "Гомозигота 35delG - возможна глухота"),
                 }
             },
         }
@@ -204,15 +197,11 @@ CARRIER_SNPS = {
                 "gene": "SERPINA1",
                 "mutation": "S (p.Glu264Val)",
                 "description": "Умеренный дефицит A1AT",
-                "risk_allele": "T",
+                "risk_allele": "A",
                 "interpretation": {
-                    "AA": ("normal", "Норма - нет S-аллеля"),
+                    "TT": ("normal", "Норма - нет S-аллеля"),
                     "AT": ("carrier", "MS генотип - носитель S (~80% активности)"),
-                    "TA": ("carrier", "MS генотип - носитель S (~80% активности)"),
-                    "TT": ("mild_risk", "SS генотип - умеренный дефицит (~60% активности)"),
-                    "GG": ("normal", "Норма"),
-                    "GT": ("carrier", "Носитель S-аллеля"),
-                    "TG": ("carrier", "Носитель S-аллеля"),
+                    "AA": ("mild_risk", "SS генотип - умеренный дефицит (~60% активности)"),
                 }
             },
         }
@@ -247,24 +236,14 @@ CARRIER_SNPS = {
         "inheritance": "Аутосомно-доминантное (одной копии достаточно для риска)",
         "frequency": "1/40 среди ашкеназских евреев, 1/400-500 в общей популяции",
         "snps": {
-            "rs80357906": {
+            "rs80357914": {
                 "gene": "BRCA1",
                 "mutation": "185delAG (c.68_69delAG)",
                 "description": "Основатель мутация BRCA1 - высокий риск рака груди/яичников",
                 "risk_allele": "del",
                 "interpretation": {
-                    "--": ("high_risk", "Носитель 185delAG - высокий риск рака груди (до 80%) и яичников (до 40%)"),
-                    "AG": ("normal", "Норма - нет мутации 185delAG"),
-                    "GA": ("normal", "Норма"),
-                    "AA": ("normal", "Норма"),
-                    "GG": ("normal", "Норма"),
-                    "A-": ("high_risk", "Носитель делеции BRCA1"),
-                    "-A": ("high_risk", "Носитель делеции BRCA1"),
-                    "G-": ("high_risk", "Носитель делеции BRCA1"),
-                    "-G": ("high_risk", "Носитель делеции BRCA1"),
-                    "II": ("normal", "Норма - инсерция"),
-                    "DI": ("high_risk", "Носитель делеции"),
-                    "ID": ("high_risk", "Носитель делеции"),
+                    "II": ("normal", "Норма - нет мутации 185delAG"),
+                    "DI": ("high_risk", "Носитель 185delAG - высокий риск рака груди (до 80%) и яичников (до 40%)"),
                     "DD": ("high_risk", "Гомозигота - требуется генетическое консультирование"),
                 }
             },
@@ -274,16 +253,8 @@ CARRIER_SNPS = {
                 "description": "Основатель мутация BRCA2 - высокий риск рака груди",
                 "risk_allele": "del",
                 "interpretation": {
-                    "--": ("high_risk", "Носитель 6174delT - высокий риск рака груди и простаты"),
-                    "TT": ("normal", "Норма - нет делеции 6174delT"),
-                    "T-": ("high_risk", "Носитель делеции BRCA2"),
-                    "-T": ("high_risk", "Носитель делеции BRCA2"),
-                    "AA": ("normal", "Норма"),
-                    "CC": ("normal", "Норма"),
-                    "GG": ("normal", "Норма"),
-                    "II": ("normal", "Норма"),
-                    "DI": ("high_risk", "Носитель делеции"),
-                    "ID": ("high_risk", "Носитель делеции"),
+                    "II": ("normal", "Норма - нет делеции 6174delT"),
+                    "DI": ("high_risk", "Носитель 6174delT - высокий риск рака груди и простаты"),
                     "DD": ("high_risk", "Гомозигота по делеции"),
                 }
             },
@@ -383,7 +354,7 @@ def load_genome():
                     'position': pos,
                     'genotype': genotype
                 }
-    return genome
+    return add_alternate_ids(genome)
 
 
 def normalize_genotype(genotype):
@@ -437,22 +408,9 @@ def analyze_carriers(genome):
                         if reversed_gt in interpretations:
                             result['carrier_status'], result['interpretation'] = interpretations[reversed_gt]
                         else:
-                            # Default interpretation based on risk allele presence
-                            risk = snp_info['risk_allele']
-                            if raw_genotype == '--' or 'del' in raw_genotype.lower():
-                                result['carrier_status'] = 'possible_carrier'
-                                result['interpretation'] = 'Делеция обнаружена - требуется подтверждение'
-                            elif risk in raw_genotype:
-                                risk_count = raw_genotype.count(risk)
-                                if risk_count == 2:
-                                    result['carrier_status'] = 'affected'
-                                    result['interpretation'] = f'Гомозигота по риск-аллелю {risk}'
-                                else:
-                                    result['carrier_status'] = 'carrier'
-                                    result['interpretation'] = f'Гетерозигота - носитель аллеля {risk}'
-                            else:
-                                result['carrier_status'] = 'normal'
-                                result['interpretation'] = 'Риск-аллель не обнаружен'
+                            # No-call or unexpected genotype: never report it as normal or carrier
+                            result['carrier_status'] = 'no_call'
+                            result['interpretation'] = 'Генотип не определён - результат неизвестен'
 
             results.append(result)
 
@@ -472,7 +430,7 @@ def get_status_emoji(status):
         'affected': '[!!!!]',
         'high_risk': '[!!!!]',
         'mild_risk': '[MILD]',
-        'possible_carrier': '[ ?? ]',
+        'no_call': '[ ?? ]',
     }
     return status_map.get(status, '[----]')
 
@@ -485,7 +443,7 @@ def get_status_icon_md(status):
         'affected': 'AFFECTED',
         'high_risk': 'HIGH RISK',
         'mild_risk': 'Mild Risk',
-        'possible_carrier': 'Possible Carrier',
+        'no_call': 'No Call',
     }
     return status_map.get(status, 'Unknown')
 
@@ -527,7 +485,7 @@ def generate_report(results):
 
     for condition_id, data in results.items():
         for r in data['results']:
-            if not r['found']:
+            if not r['found'] or r['carrier_status'] == 'no_call':
                 not_found_count += 1
             elif r['carrier_status'] == 'carrier':
                 carriers_found.append((condition_id, r))
@@ -569,7 +527,7 @@ def generate_report(results):
     report.append(f"- Normalnykh rezultatov: {normal_count}")
     report.append(f"- Nositelstvo obnaruzheno: {len(carriers_found)}")
     report.append(f"- Povyshennyy risk/bolezn: {len(affected_found) + len(high_risk_found)}")
-    report.append(f"- SNP ne naydeno v genome: {not_found_count}")
+    report.append(f"- SNP ne naydeno ili ne opredeleno: {not_found_count}")
     report.append("")
     report.append("---")
     report.append("")

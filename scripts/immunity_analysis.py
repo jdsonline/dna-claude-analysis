@@ -9,6 +9,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from genome_path import find_genome_file
+from marker_ids import add_alternate_ids
 
 # Paths
 BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,13 +98,11 @@ IMMUNITY_SNPS = {
             "rs2066847": {
                 "gene": "NOD2",
                 "description": "Болезнь Крона",
-                "risk_allele": "C",
+                "risk_allele": "I",
                 "interpretation": {
-                    "CC": ("high", "Высокий риск болезни Крона"),
-                    "CG": ("moderate", "Повышенный риск болезни Крона (2-4x)"),
-                    "GC": ("moderate", "Повышенный риск болезни Крона (2-4x)"),
-                    "--": ("normal", "Инсерция отсутствует - нормальный риск"),
-                    "GG": ("normal", "Нормальный риск болезни Крона"),
+                    "II": ("high", "Высокий риск болезни Крона"),
+                    "DI": ("moderate", "Повышенный риск болезни Крона (2-4x)"),
+                    "DD": ("normal", "Инсерция отсутствует - нормальный риск"),
                 }
             },
             "rs3087243": {
@@ -148,12 +147,11 @@ IMMUNITY_SNPS = {
             "rs1800896": {
                 "gene": "IL-10",
                 "description": "Интерлейкин-10, противовоспалительный",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("low", "Низкая продукция IL-10 - сниженный противовоспалительный ответ"),
-                    "AG": ("moderate", "Умеренная продукция IL-10"),
-                    "GA": ("moderate", "Умеренная продукция IL-10"),
-                    "GG": ("normal", "Высокая продукция IL-10 - хороший противовоспалительный ответ"),
+                    "TT": ("low", "Низкая продукция IL-10 - сниженный противовоспалительный ответ"),
+                    "CT": ("moderate", "Умеренная продукция IL-10"),
+                    "CC": ("normal", "Высокая продукция IL-10 - хороший противовоспалительный ответ"),
                 }
             },
             "rs16944": {
@@ -209,12 +207,11 @@ IMMUNITY_SNPS = {
             "rs2230199": {
                 "gene": "C3",
                 "description": "Компонент комплемента C3",
-                "risk_allele": "G",
+                "risk_allele": "C",
                 "interpretation": {
-                    "GG": ("moderate", "C3F/F - повышенная активация комплемента, риск AMD"),
+                    "CC": ("moderate", "C3F/F - повышенная активация комплемента, риск AMD"),
                     "CG": ("low", "C3S/F - умеренная активация"),
-                    "GC": ("low", "C3S/F - умеренная активация"),
-                    "CC": ("normal", "C3S/S - нормальная активация комплемента"),
+                    "GG": ("normal", "C3S/S - нормальная активация комплемента"),
                 }
             },
         }
@@ -230,8 +227,6 @@ IMMUNITY_SNPS = {
                 "interpretation": {
                     "DD": ("protective", "CCR5-delta32 гомозигота - высокая устойчивость к ВИЧ-1"),
                     "DI": ("protective", "CCR5-delta32 гетерозигота - частичная защита от ВИЧ"),
-                    "ID": ("protective", "CCR5-delta32 гетерозигота - частичная защита от ВИЧ"),
-                    "--": ("protective", "Делеция - устойчивость к ВИЧ"),
                     "II": ("normal", "Нет делеции CCR5 - стандартная восприимчивость"),
                 }
             },
@@ -299,12 +294,11 @@ IMMUNITY_SNPS = {
             "rs1801275": {
                 "gene": "IL4RA",
                 "description": "Рецептор IL-4, атопия и аллергия",
-                "risk_allele": "A",
+                "risk_allele": "G",
                 "interpretation": {
-                    "AA": ("high", "Повышенная чувствительность к IL-4 - риск атопии"),
+                    "GG": ("high", "Повышенная чувствительность к IL-4 - риск атопии"),
                     "AG": ("moderate", "Умеренно повышенный риск аллергии"),
-                    "GA": ("moderate", "Умеренно повышенный риск аллергии"),
-                    "GG": ("normal", "Нормальная чувствительность к IL-4"),
+                    "AA": ("normal", "Нормальная чувствительность к IL-4"),
                 }
             },
         }
@@ -327,7 +321,7 @@ def load_genome():
                     'position': pos,
                     'genotype': genotype
                 }
-    return genome
+    return add_alternate_ids(genome)
 
 
 def normalize_genotype(genotype):
@@ -387,7 +381,7 @@ def determine_celiac_risk(results):
         elif r['snp_id'] == 'rs7454108':
             dq8 = r
 
-    if not dq2 or not dq8:
+    if not dq2 or not dq8 or not dq2['risk_level'] or not dq8['risk_level']:
         return None
 
     dq2_gt = dq2.get('genotype', '')
@@ -425,7 +419,7 @@ def determine_inflammation_profile(results):
     cytokine_info = []
 
     for r in results:
-        if not r['found']:
+        if not r['found'] or '-' in r['genotype']:
             continue
         total += 1
 
@@ -444,10 +438,10 @@ def determine_inflammation_profile(results):
                 cytokine_info.append(f"IL-6 ({r['genotype']}): норма")
 
         elif r['snp_id'] == 'rs1800896':  # IL-10 (anti-inflammatory)
-            if r['genotype'] == 'GG':
+            if r['genotype'] == 'CC':
                 antiinflammatory += 1
                 cytokine_info.append(f"IL-10 ({r['genotype']}): высокий (защитный)")
-            elif 'A' in r['genotype']:
+            elif 'T' in r['genotype']:
                 cytokine_info.append(f"IL-10 ({r['genotype']}): снижен")
 
         elif r['snp_id'] == 'rs16944':  # IL-1beta
