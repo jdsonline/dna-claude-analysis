@@ -8,9 +8,11 @@ import os
 from datetime import datetime
 from collections import defaultdict
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -26,11 +28,11 @@ LONGEVITY_SNPS = {
                 "gene": "FOXO3",
                 "description": "Forkhead box O3 - Master longevity regulator",
                 "description_ru": "Ключевой регулятор долголетия, контролирует стресс-резистентность",
-                "protective_allele": "T",
+                "protective_allele": "G",
                 "interpretation": {
-                    "TT": ("beneficial", "Longevity variant (+2.7 years)", "Вариант долголетия (+2.7 года к ожидаемой продолжительности жизни)", 2.7),
+                    "GG": ("beneficial", "Longevity variant (+2.7 years)", "Вариант долголетия (+2.7 года к ожидаемой продолжительности жизни)", 2.7),
                     "GT": ("moderate", "Partial longevity benefit (+1.5 years)", "Частичный эффект долголетия (+1.5 года)", 1.5),
-                    "GG": ("baseline", "Baseline lifespan", "Базовая продолжительность жизни", 0),
+                    "TT": ("baseline", "Baseline lifespan", "Базовая продолжительность жизни", 0),
                 }
             },
             "rs5882": {
@@ -48,11 +50,11 @@ LONGEVITY_SNPS = {
                 "gene": "KLOTHO (KL)",
                 "description": "Klotho - Anti-aging hormone, longevity factor",
                 "description_ru": "Антивозрастной гормон, защищает от возрастных болезней",
-                "protective_allele": "T",
+                "protective_allele": "G",
                 "interpretation": {
-                    "TT": ("beneficial", "KL-VS variant - cognitive and longevity benefit", "Вариант KL-VS - защита когнитивных функций и долголетие", 1.8),
                     "GT": ("beneficial", "Heterozygote - optimal Klotho levels", "Гетерозигота - оптимальные уровни клото (лучший вариант)", 2.0),
-                    "GG": ("baseline", "Standard Klotho", "Стандартные уровни клото", 0),
+                    "TT": ("baseline", "Standard Klotho", "Стандартные уровни клото", 0),
+                    "GG": ("baseline", "KL-VS homozygote - rare, no proven benefit", "Гомозигота KL-VS - редкий вариант, польза не доказана", 0),
                 }
             },
         }
@@ -124,25 +126,22 @@ LONGEVITY_SNPS = {
                 "gene": "SOD2 (MnSOD)",
                 "description": "Superoxide dismutase 2 - mitochondrial antioxidant",
                 "description_ru": "Супероксиддисмутаза 2 - митохондриальный антиоксидант",
-                "protective_allele": "C",
+                "protective_allele": "G",
                 "interpretation": {
-                    "CC": ("beneficial", "Better antioxidant protection (Ala/Ala)", "Лучшая антиоксидантная защита (Ala/Ala)", 1.0),
-                    "CT": ("moderate", "Moderate protection (Ala/Val)", "Умеренная защита (Ala/Val)", 0.5),
-                    "AC": ("moderate", "Moderate protection (Ala/Val)", "Умеренная защита (Ala/Val)", 0.5),
-                    "TT": ("risk", "Lower mitochondrial protection (Val/Val)", "Сниженная митохондриальная защита (Val/Val)", -0.5),
+                    "GG": ("beneficial", "Better antioxidant protection (Ala/Ala)", "Лучшая антиоксидантная защита (Ala/Ala)", 1.0),
+                    "AG": ("moderate", "Moderate protection (Ala/Val)", "Умеренная защита (Ala/Val)", 0.5),
                     "AA": ("risk", "Lower mitochondrial protection (Val/Val)", "Сниженная митохондриальная защита (Val/Val)", -0.5),
-                    "AT": ("moderate", "Moderate protection (Ala/Val)", "Умеренная защита (Ala/Val)", 0.5),
                 }
             },
             "rs1050450": {
                 "gene": "GPX1",
                 "description": "Glutathione peroxidase 1 - selenium-dependent antioxidant",
                 "description_ru": "Глутатионпероксидаза 1 - селен-зависимый антиоксидант",
-                "protective_allele": "C",
+                "protective_allele": "G",
                 "interpretation": {
-                    "CC": ("beneficial", "Pro/Pro - optimal GPX1 activity", "Pro/Pro - оптимальная активность GPX1", 0.8),
-                    "CT": ("moderate", "Pro/Leu - moderate activity", "Pro/Leu - умеренная активность", 0.4),
-                    "TT": ("risk", "Leu/Leu - reduced GPX1 activity", "Leu/Leu - сниженная активность GPX1", -0.4),
+                    "GG": ("beneficial", "Pro/Pro - optimal GPX1 activity", "Pro/Pro - оптимальная активность GPX1", 0.8),
+                    "AG": ("moderate", "Pro/Leu - moderate activity", "Pro/Leu - умеренная активность", 0.4),
+                    "AA": ("risk", "Leu/Leu - reduced GPX1 activity", "Leu/Leu - сниженная активность GPX1", -0.4),
                 }
             },
             "rs1001179": {
@@ -167,11 +166,11 @@ LONGEVITY_SNPS = {
                 "gene": "IL-6",
                 "description": "Interleukin-6 - pro-inflammatory cytokine",
                 "description_ru": "Интерлейкин-6 - провоспалительный цитокин",
-                "protective_allele": "C",
+                "protective_allele": "G",
                 "interpretation": {
-                    "CC": ("beneficial", "Lower IL-6 production - reduced inflammaging", "Низкая продукция IL-6 - меньше воспалительного старения", 1.2),
+                    "GG": ("beneficial", "Lower inflammatory activity", "Меньшая воспалительная активность", 1.2),
                     "CG": ("moderate", "Moderate IL-6 levels", "Умеренные уровни IL-6", 0.6),
-                    "GG": ("risk", "Higher IL-6 - increased inflammaging", "Высокие уровни IL-6 - усиленное воспалительное старение", -0.8),
+                    "CC": ("risk", "Higher inflammatory activity", "Повышенная воспалительная активность", -0.8),
                 }
             },
             "rs1800629": {
@@ -464,6 +463,15 @@ def determine_apoe_genotype(genome):
         # Manual determination based on individual SNPs
         # rs429358: C=ε4, T=not ε4
         # rs7412: T=ε2, C=not ε2
+        if len(rs429358) != 2 or len(rs7412) != 2 or '-' in rs429358 + rs7412:
+            return {
+                "genotype": "Unknown",
+                "interpretation": "APOE markers not tested or no call",
+                "interpretation_ru": "Маркеры APOE не определены",
+                "rs429358": rs429358,
+                "rs7412": rs7412,
+            }
+
         e4_count = rs429358.count('C')
         e2_count = rs7412.count('T')
 

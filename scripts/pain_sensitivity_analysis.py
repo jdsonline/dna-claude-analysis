@@ -8,9 +8,11 @@ import os
 from collections import defaultdict
 from datetime import datetime
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -44,11 +46,11 @@ PAIN_SNPS = {
             "rs8007267": {
                 "gene": "GCH1",
                 "description": "ГТФ-циклогидролаза 1 - часть защитного гаплотипа",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "GG": ("normal", "Стандартный вариант"),
-                    "AG": ("protective", "Носитель защитного аллеля - сниженная болевая чувствительность"),
-                    "AA": ("protective", "Защитный генотип - сниженная болевая чувствительность"),
+                    "CC": ("normal", "Стандартный вариант"),
+                    "CT": ("protective", "Носитель защитного аллеля - сниженная болевая чувствительность"),
+                    "TT": ("protective", "Защитный генотип - сниженная болевая чувствительность"),
                 }
             },
             "rs3783641": {
@@ -64,11 +66,11 @@ PAIN_SNPS = {
             "rs10483639": {
                 "gene": "GCH1",
                 "description": "ГТФ-циклогидролаза 1 - компонент болезащитного гаплотипа",
-                "risk_allele": "G",
+                "risk_allele": "C",
                 "interpretation": {
-                    "CC": ("normal", "Стандартный вариант"),
+                    "GG": ("normal", "Стандартный вариант"),
                     "CG": ("protective", "Носитель защитного аллеля"),
-                    "GG": ("protective", "Защитный генотип - меньше риск хронической боли"),
+                    "CC": ("protective", "Защитный генотип - меньше риск хронической боли"),
                 }
             },
         }
@@ -90,11 +92,11 @@ PAIN_SNPS = {
             "rs1045642": {
                 "gene": "ABCB1 C3435T",
                 "description": "P-гликопротеин - транспорт опиоидов через ГЭБ",
-                "risk_allele": "T",
+                "risk_allele": "G",
                 "interpretation": {
-                    "CC": ("good", "Хороший ответ на опиоиды, лучшее проникновение в ЦНС"),
-                    "CT": ("moderate", "Средний ответ на опиоиды"),
-                    "TT": ("poor", "Сниженный ответ на опиоиды, хуже проникновение"),
+                    "AA": ("good", "Хороший ответ на опиоиды, лучшее проникновение в ЦНС"),
+                    "AG": ("moderate", "Средний ответ на опиоиды"),
+                    "GG": ("poor", "Сниженный ответ на опиоиды, хуже проникновение"),
                 }
             },
         }
@@ -127,12 +129,11 @@ PAIN_SNPS = {
             "rs1800896": {
                 "gene": "IL-10 -1082A>G",
                 "description": "Интерлейкин-10 - противовоспалительный цитокин",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "GG": ("protective", "Высокая продукция IL-10, хорошая противовоспалительная защита"),
-                    "AG": ("normal", "Средняя продукция IL-10"),
-                    "GA": ("normal", "Средняя продукция IL-10"),
-                    "AA": ("high", "Низкая продукция IL-10, сниженная противовоспалительная защита"),
+                    "CC": ("protective", "Высокая продукция IL-10, хорошая противовоспалительная защита"),
+                    "CT": ("normal", "Средняя продукция IL-10"),
+                    "TT": ("high", "Низкая продукция IL-10, сниженная противовоспалительная защита"),
                 }
             },
         }
@@ -144,12 +145,11 @@ PAIN_SNPS = {
             "rs1835740": {
                 "gene": "MTDH/AEG-1",
                 "description": "Метадгерин - регуляция глутамата, первый GWAS-маркер мигрени",
-                "risk_allele": "C",
+                "risk_allele": "T",
                 "interpretation": {
-                    "TT": ("normal", "Нормальный риск мигрени"),
+                    "CC": ("normal", "Нормальный риск мигрени"),
                     "CT": ("moderate", "Умеренно повышен риск мигрени (~20%)"),
-                    "TC": ("moderate", "Умеренно повышен риск мигрени (~20%)"),
-                    "CC": ("high", "Повышен риск мигрени (~40%)"),
+                    "TT": ("high", "Повышен риск мигрени (~40%)"),
                 }
             },
             "rs2651899": {
@@ -191,17 +191,6 @@ PAIN_SNPS = {
     "anesthetics": {
         "name": "Местные анестетики",
         "snps": {
-            "rs12532": {
-                "gene": "SCN5A",
-                "description": "Натриевый канал - мишень местных анестетиков",
-                "risk_allele": "T",
-                "interpretation": {
-                    "CC": ("normal", "Нормальный ответ на местные анестетики"),
-                    "CT": ("moderate", "Немного сниженная эффективность анестезии"),
-                    "TC": ("moderate", "Немного сниженная эффективность анестезии"),
-                    "TT": ("high", "Может потребоваться больше анестетика"),
-                }
-            },
             "rs1805007": {
                 "gene": "MC1R R151C",
                 "description": "Меланокортиновый рецептор 1 - ассоциирован с рыжими волосами",
@@ -319,17 +308,19 @@ def analyze_gch1_haplotype(genome):
     protective_count = 0
     details = []
 
-    if 'A' in rs8007267:
-        protective_count += rs8007267.count('A')
+    if 'T' in rs8007267:
+        protective_count += rs8007267.count('T')
         details.append(f"rs8007267: {rs8007267}")
     if 'A' in rs3783641:
         protective_count += rs3783641.count('A')
         details.append(f"rs3783641: {rs3783641}")
-    if 'G' in rs10483639:
-        protective_count += rs10483639.count('G')
+    if 'C' in rs10483639:
+        protective_count += rs10483639.count('C')
         details.append(f"rs10483639: {rs10483639}")
 
-    if protective_count >= 4:
+    if any(len(gt) != 2 or '-' in gt for gt in (rs8007267, rs3783641, rs10483639)):
+        status = ('unknown', 'Недостаточно данных для определения гаплотипа GCH1')
+    elif protective_count >= 4:
         status = ('strong_protective', 'Сильный защитный GCH1 гаплотип - значительно снижена болевая чувствительность')
     elif protective_count >= 2:
         status = ('protective', 'Частичный защитный GCH1 гаплотип - умеренно снижена болевая чувствительность')
@@ -360,7 +351,7 @@ def analyze_cyp2c9_status(results):
         elif r['snp_id'] == 'rs1057910':
             cyp2c9_3 = r['genotype']
 
-    if not cyp2c9_2 and not cyp2c9_3:
+    if not cyp2c9_2 or not cyp2c9_3 or '-' in cyp2c9_2 + cyp2c9_3:
         return None
 
     # Count variant alleles

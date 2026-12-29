@@ -7,9 +7,12 @@ Analyzes ancestry-related genetic markers from 23andMe data
 import os
 from datetime import datetime
 
+from genome_path import find_genome_file
+from haplogroups import call_mt_haplogroup, call_y_haplogroup
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -42,9 +45,9 @@ ANCESTRY_SNPS = {
                 "gene": "HERC2/OCA2",
                 "description": "Цвет глаз, Северная Европа",
                 "interpretation": {
-                    "AA": ("northern_european", "Голубые глаза - Северная Европа"),
-                    "AG": ("mixed", "Зелёные/ореховые глаза"),
-                    "GG": ("other", "Карие глаза"),
+                    "GG": ("northern_european", "Голубые глаза - Северная Европа"),
+                    "AG": ("mixed", "Обычно карие/ореховые глаза, реже зелёные"),
+                    "AA": ("other", "Карие глаза"),
                 }
             },
             "rs1800407": {
@@ -52,8 +55,8 @@ ANCESTRY_SNPS = {
                 "description": "Светлые глаза (Европа)",
                 "interpretation": {
                     "TT": ("european", "Светлые глаза"),
-                    "GT": ("mixed", "Смешанный"),
-                    "GG": ("other", "Тёмные глаза"),
+                    "CT": ("mixed", "Смешанный"),
+                    "CC": ("other", "Обычный вариант"),
                 }
             },
         }
@@ -69,15 +72,18 @@ ANCESTRY_SNPS = {
                     "CC": ("east_asian", "Восточноазиатский вариант - толстые волосы"),
                     "CT": ("mixed", "Смешанный"),
                     "TT": ("other", "Не-азиатский вариант"),
+                    "GG": ("east_asian", "Восточноазиатский вариант - толстые волосы"),
+                    "AG": ("mixed", "Смешанный"),
+                    "AA": ("other", "Не-азиатский вариант"),
                 }
             },
             "rs17822931": {
                 "gene": "ABCC11",
                 "description": "Тип ушной серы",
                 "interpretation": {
-                    "CC": ("east_asian", "Сухая ушная сера (Восточная Азия)"),
-                    "CT": ("mixed", "Смешанный"),
-                    "TT": ("other", "Влажная ушная сера (Европа/Африка)"),
+                    "TT": ("east_asian", "Сухая ушная сера (Восточная Азия)"),
+                    "CT": ("mixed", "Влажная ушная сера, носитель варианта сухой"),
+                    "CC": ("other", "Влажная ушная сера (Европа/Африка)"),
                 }
             },
         }
@@ -115,54 +121,16 @@ ANCESTRY_SNPS = {
             },
             "rs182549": {
                 "gene": "LCT",
-                "description": "Персистенция лактазы (арабский/африканский)",
+                "description": "Переносимость лактозы",
                 "interpretation": {
-                    "CC": ("arabic_african", "Переносит лактозу (арабский/африканский вариант)"),
-                    "CT": ("mixed", "Частичная"),
-                    "TT": ("ancestral", "Предковый вариант"),
-                }
-            },
-        }
-    },
-
-    "neanderthal": {
-        "name": "Неандертальское наследие",
-        "snps": {
-            "rs2298813": {
-                "gene": "Neanderthal",
-                "description": "Направление роста волос",
-                "interpretation": {
-                    "AA": ("neanderthal", "Неандертальский вариант"),
-                    "AG": ("mixed", "Смешанный"),
-                    "GG": ("modern", "Современный человек"),
-                }
-            },
-            "rs3917862": {
-                "gene": "Neanderthal",
-                "description": "Свёртываемость крови",
-                "interpretation": {
-                    "TT": ("neanderthal", "Неандертальский вариант"),
-                    "CT": ("mixed", "Смешанный"),
-                    "CC": ("modern", "Современный"),
+                    "TT": ("european_pastoral", "Переносит лактозу"),
+                    "CT": ("mixed", "Частичная переносимость"),
+                    "CC": ("ancestral", "Предковый вариант - непереносимость лактозы"),
                 }
             },
         }
     },
 }
-
-# Y-хромосомные гаплогруппы (только для мужчин)
-Y_HAPLOGROUPS = {
-    "rs9786184": ("R1b", "M269 - Западная Европа"),
-    "rs17250804": ("R1a", "M17/M198 - Восточная Европа, Азия"),
-    "rs9341296": ("I1", "M253 - Скандинавия"),
-    "rs2032597": ("I2", "M438 - Балканы, Восточная Европа"),
-    "rs34126399": ("J1", "M267 - Ближний Восток"),
-    "rs34305635": ("J2", "M172 - Средиземноморье"),
-    "rs2032604": ("E1b1b", "M35 - Африка, Средиземноморье"),
-    "rs2032636": ("G", "M201 - Кавказ, Европа"),
-    "rs9341301": ("N", "M231 - Финно-угры, Сибирь"),
-}
-
 
 def load_genome():
     """Load genome data into a dictionary"""
@@ -217,33 +185,31 @@ def analyze_ancestry(genome):
     return results
 
 
-def analyze_y_haplogroup(genome):
-    """Analyze Y-chromosome haplogroup markers"""
-    results = []
-
-    for snp_id, (haplogroup, description) in Y_HAPLOGROUPS.items():
-        if snp_id in genome:
-            genotype = genome[snp_id]['genotype']
-            # Check if derived allele present (simplified)
-            results.append({
-                'snp_id': snp_id,
-                'haplogroup': haplogroup,
-                'description': description,
-                'genotype': genotype,
-                'found': True
-            })
-
-    return results
-
-
 def determine_sex(genome):
-    """Determine genetic sex from Y-chromosome markers"""
-    # Check for Y chromosome SNPs
-    y_snps = [snp for snp, data in genome.items() if data['chromosome'] == 'Y']
-    return 'male' if len(y_snps) > 10 else 'female'
+    """Determine genetic sex from the share of called Y-chromosome markers"""
+    # Exports for women also list Y markers, but almost all are no-calls
+    calls = [set(d['genotype']) <= set('ACGTDI') and d['genotype'] != ''
+             for d in genome.values() if d['chromosome'] == 'Y']
+    if not calls:
+        return 'female'
+    return 'male' if sum(calls) / len(calls) > 0.2 else 'female'
 
 
-def generate_report(results, y_results, sex, genome):
+def haplogroup_section(title, result, fallback):
+    """Format one haplogroup call for the report"""
+    lines = [f"## {title}\n"]
+    if result:
+        lines.append(f"- **Гаплогруппа: {result['haplogroup']}**")
+        lines.append(f"- Распространение: {result['description']}")
+        lines.append(f"- Путь: {' → '.join(result['path'])}")
+        lines.append(f"- Подтверждающие маркеры: {', '.join(result['evidence'])}")
+    else:
+        lines.append(f"- {fallback}")
+    lines.append("")
+    return lines
+
+
+def generate_report(results, y_result, mt_result, sex):
     """Generate ancestry report"""
     report = []
     report.append("# 🌍 Анализ происхождения")
@@ -254,7 +220,7 @@ def generate_report(results, y_results, sex, genome):
     report.append("## ⚠️ Важно\n")
     report.append("- Это упрощённый анализ на основе отдельных SNP")
     report.append("- Для точного определения происхождения нужен анализ тысяч маркеров")
-    report.append("- Рекомендуется загрузить данные в GEDmatch или DNA.Land для детального анализа\n")
+    report.append("- Рекомендуется загрузить данные в GEDmatch для детального анализа\n")
     report.append("---\n")
 
     # Ancestry Informative Markers
@@ -274,17 +240,13 @@ def generate_report(results, y_results, sex, genome):
                 report.append(f"| {r['snp_id']} | {r['gene']} | - | Не найден |")
         report.append("")
 
-    # Y-haplogroup (if male)
-    if sex == 'male' and y_results:
-        report.append("## 👨 Y-хромосомная гаплогруппа (отцовская линия)\n")
-        report.append("| SNP | Гаплогруппа | Генотип | Описание |")
-        report.append("|-----|-------------|---------|----------|")
-
-        for r in y_results:
-            report.append(f"| {r['snp_id']} | {r['haplogroup']} | {r['genotype']} | {r['description']} |")
-
-        report.append("\n**Примечание**: Для точного определения Y-гаплогруппы рекомендуется YFull или FTDNA")
-        report.append("")
+    # Haplogroups
+    if sex == 'male':
+        report.extend(haplogroup_section("👨 Отцовская линия (Y-хромосома)", y_result,
+                                         "Не определена по имеющимся маркерам"))
+    report.extend(haplogroup_section("👩 Материнская линия (мтДНК)", mt_result,
+                                     "Не определена (африканские линии L этот скрипт не различает)"))
+    report.append("Каждая линия отражает только одного предка в каждом поколении.")
 
     # Summary
     report.append("\n---\n")
@@ -303,11 +265,8 @@ def generate_report(results, y_results, sex, genome):
         'european_pastoral': '🐄 Европейское пастушеское',
         'east_asian': '🇯🇵 Восточноазиатское',
         'african': '🌍 Африканское',
-        'arabic_african': '🏜️ Арабское/Африканское',
-        'neanderthal': '🦴 Неандертальское',
         'ancestral': '🌿 Предковое',
         'mixed': '🔀 Смешанное',
-        'modern': '👤 Современный человек',
         'other': '• Другое'
     }
 
@@ -318,8 +277,7 @@ def generate_report(results, y_results, sex, genome):
 
     report.append("\n---\n")
     report.append("## 🔗 Рекомендуемые ресурсы\n")
-    report.append("- **GEDmatch**: gedmatch.com - бесплатное сравнение с базами данных")
-    report.append("- **DNA.Land**: dna.land - бесплатный анализ происхождения")
+    report.append("- **GEDmatch**: gedmatch.com - сравнение с базами данных (доступно полиции для генеалогического поиска)")
     report.append("- **YFull**: yfull.com - детальный Y-хромосомный анализ")
     report.append("- **FTDNA**: familytreedna.com - трансфер для гаплогрупп")
 
@@ -342,15 +300,15 @@ def main():
     print("\n[3/4] Анализ маркеров происхождения...")
     results = analyze_ancestry(genome)
 
-    y_results = []
-    if sex == 'male':
-        print("      Анализ Y-хромосомы...")
-        y_results = analyze_y_haplogroup(genome)
+    print("      Определение гаплогрупп...")
+    y_result = call_y_haplogroup(genome) if sex == 'male' else None
+    mt_result = call_mt_haplogroup(genome)
 
     print("\n[4/4] Генерация отчёта...")
-    report = generate_report(results, y_results, sex, genome)
+    report = generate_report(results, y_result, mt_result, sex)
 
     report_path = f"{REPORTS_PATH}/ancestry/report.md"
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write(report)
     print(f"      → {report_path}")

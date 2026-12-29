@@ -7,8 +7,8 @@ Personal genome analysis toolkit. Scripts analyze raw DNA data and output markdo
 ## Workflow
 
 ```
-1. User places DNA file in data/
-2. Configure scripts: GENOME_FILE variable
+1. User places DNA file in data/ as genome_*.txt
+2. Scripts find it automatically (scripts/genome_path.py)
 3. Run analysis scripts → markdown reports in reports/
 4. Generate webpage from reports → webpage/dna_terminal.html
 ```

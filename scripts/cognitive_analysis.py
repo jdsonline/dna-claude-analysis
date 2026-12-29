@@ -8,9 +8,11 @@ import os
 from collections import defaultdict
 from datetime import datetime
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -89,9 +91,8 @@ COGNITIVE_SNPS = {
                 "risk_allele": "-",
                 "interpretation": {
                     "GT": ("excellent", "Гетерозигота KL-VS - оптимальный вариант, лучшее когнитивное старение"),
-                    "TG": ("excellent", "Гетерозигота KL-VS - оптимальный вариант, лучшее когнитивное старение"),
-                    "GG": ("normal", "Дикий тип - обычное когнитивное старение"),
-                    "TT": ("reduced", "Гомозигота KL-VS - возможно сниженная функция (редко)"),
+                    "TT": ("normal", "Дикий тип - обычное когнитивное старение"),
+                    "GG": ("reduced", "Гомозигота KL-VS - возможно сниженная функция (редко)"),
                 }
             },
             "rs2802292": {
@@ -136,12 +137,11 @@ COGNITIVE_SNPS = {
             "rs27072": {
                 "gene": "DAT1 (SLC6A3)",
                 "description": "Транспортер дофамина, скорость обработки информации",
-                "risk_allele": "A",
+                "risk_allele": "T",
                 "interpretation": {
-                    "AA": ("info", "Может влиять на дофаминергическую передачу"),
-                    "AG": ("info", "Гетерозигота"),
-                    "GA": ("info", "Гетерозигота"),
-                    "GG": ("normal", "Обычный транспорт дофамина"),
+                    "TT": ("info", "Может влиять на дофаминергическую передачу"),
+                    "CT": ("info", "Гетерозигота"),
+                    "CC": ("normal", "Обычный транспорт дофамина"),
                 }
             },
         }
@@ -164,12 +164,11 @@ COGNITIVE_SNPS = {
             "rs17236239": {
                 "gene": "CNTNAP2",
                 "description": "Контактин-ассоциированный белок, нейроразвитие",
-                "risk_allele": "A",
+                "risk_allele": "G",
                 "interpretation": {
-                    "AA": ("moderate", "Может влиять на языковое развитие"),
+                    "GG": ("moderate", "Может влиять на языковое развитие"),
                     "AG": ("low", "Гетерозигота"),
-                    "GA": ("low", "Гетерозигота"),
-                    "GG": ("normal", "Нормальный вариант"),
+                    "AA": ("normal", "Нормальный вариант"),
                 }
             },
             "rs759178": {
@@ -178,9 +177,8 @@ COGNITIVE_SNPS = {
                 "risk_allele": "-",
                 "interpretation": {
                     "AA": ("info", "Вариант гена речи FOXP2"),
-                    "AG": ("info", "Гетерозигота FOXP2"),
-                    "GA": ("info", "Гетерозигота FOXP2"),
-                    "GG": ("info", "Вариант гена речи FOXP2"),
+                    "CC": ("info", "Вариант гена речи FOXP2"),
+                    "AC": ("info", "Гетерозигота FOXP2"),
                 }
             },
         }
@@ -246,12 +244,11 @@ COGNITIVE_SNPS = {
             "rs5751876": {
                 "gene": "ADORA2A",
                 "description": "Аденозиновый рецептор, тревожность от кофеина",
-                "risk_allele": "C",
+                "risk_allele": "T",
                 "interpretation": {
-                    "TT": ("excellent", "Меньше тревожности от кофе, лучше когнитивный эффект"),
+                    "CC": ("excellent", "Меньше тревожности от кофе, лучше когнитивный эффект"),
                     "CT": ("good", "Умеренная чувствительность к тревожности от кофеина"),
-                    "TC": ("good", "Умеренная чувствительность к тревожности от кофеина"),
-                    "CC": ("sensitive", "Высокая тревожность от кофеина - рекомендуется ограничить"),
+                    "TT": ("sensitive", "Высокая тревожность от кофеина - рекомендуется ограничить"),
                 }
             },
         }
@@ -331,14 +328,12 @@ def determine_apoe_genotype(genome):
     # APOE determination table
     # rs429358 (C=e4), rs7412 (T=e2)
     apoe_table = {
-        ('TT', 'CC'): ('e2/e2', 'protective', 'Защитный генотип - пониженный риск когнитивного снижения'),
+        ('TT', 'TT'): ('e2/e2', 'protective', 'Защитный генотип - пониженный риск когнитивного снижения'),
         ('TT', 'CT'): ('e2/e3', 'protective', 'Немного пониженный риск'),
-        ('CT', 'CC'): ('e2/e4', 'moderate', 'Смешанный - один защитный, один рисковый аллель'),
-        ('TT', 'TT'): ('e3/e3', 'normal', 'Наиболее распространенный генотип - обычный риск'),
-        ('CT', 'CT'): ('e3/e4', 'high', 'Повышенный риск когнитивного снижения (~3x)'),
-        ('CC', 'TT'): ('e4/e4', 'very_high', 'Значительно повышенный риск (~12x)'),
-        ('CT', 'TT'): ('e3/e4', 'high', 'Повышенный риск когнитивного снижения (~3x)'),
-        ('CC', 'CT'): ('e4/e4 или e3/e4', 'high', 'Повышенный риск'),
+        ('TT', 'CC'): ('e3/e3', 'normal', 'Наиболее распространенный генотип - обычный риск'),
+        ('CT', 'CT'): ('e2/e4', 'moderate', 'Смешанный - один защитный, один рисковый аллель'),
+        ('CT', 'CC'): ('e3/e4', 'high', 'Повышенный риск когнитивного снижения (~3x)'),
+        ('CC', 'CC'): ('e4/e4', 'very_high', 'Значительно повышенный риск (~12x)'),
     }
 
     # Normalize genotypes
@@ -418,11 +413,11 @@ def determine_caffeine_response(genome):
 
     # Anxiety sensitivity
     anxiety = 'unknown'
-    if rs5751876 == 'TT':
+    if rs5751876 == 'CC':
         anxiety = 'low'
     elif rs5751876 in ['CT', 'TC']:
         anxiety = 'moderate'
-    elif rs5751876 == 'CC':
+    elif rs5751876 == 'TT':
         anxiety = 'high'
 
     # Combined recommendation
