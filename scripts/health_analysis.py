@@ -8,9 +8,11 @@ import os
 from collections import defaultdict
 from datetime import datetime
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -50,7 +52,8 @@ HEALTH_SNPS = {
                     "CT": ("moderate", "Умеренно сниженная активность (~65%)"),
                     "AG": ("moderate", "Гетерозигота C677T - умеренно сниженная активность (~65%)"),
                     "CC": ("normal", "Нормальная активность MTHFR"),
-                    "AA": ("normal", "Нормальная активность MTHFR"),
+                    "AA": ("high", "Гомозигота C677T - сниженная активность MTHFR (~30%), повышен гомоцистеин"),
+                    "GG": ("normal", "Нормальная активность MTHFR"),
                 }
             },
             "rs1801131": {
@@ -60,7 +63,8 @@ HEALTH_SNPS = {
                 "interpretation": {
                     "CC": ("moderate", "Сниженная активность MTHFR"),
                     "AC": ("low", "Незначительное снижение"),
-                    "GT": ("normal", "Нормальная активность A1298C"),
+                    "GG": ("moderate", "Сниженная активность MTHFR"),
+                    "GT": ("low", "Незначительное снижение"),
                     "TT": ("normal", "Нормальная активность"),
                     "AA": ("normal", "Нормальная активность"),
                 }
@@ -72,10 +76,10 @@ HEALTH_SNPS = {
                 "interpretation": {
                     "AA": ("high", "Фактор V Лейден - высокий риск тромбозов!"),
                     "AG": ("high", "Носитель Factor V Leiden - повышенный риск тромбозов"),
-                    "AC": ("high", "Носитель Factor V Leiden - повышенный риск тромбозов"),
+                    "TT": ("high", "Фактор V Лейден - высокий риск тромбозов!"),
+                    "CT": ("high", "Носитель Factor V Leiden - повышенный риск тромбозов"),
                     "GG": ("normal", "Нет мутации Factor V Leiden"),
                     "CC": ("normal", "Нет мутации Factor V Leiden"),
-                    "CG": ("normal", "Нет мутации Factor V Leiden"),
                 }
             },
             "rs1799963": {
@@ -107,11 +111,11 @@ HEALTH_SNPS = {
             "rs1042522": {
                 "gene": "TP53 Arg72Pro",
                 "description": "Общий риск рака",
-                "risk_allele": "C",
+                "risk_allele": "G",
                 "interpretation": {
-                    "CC": ("moderate", "Pro/Pro - немного повышен риск некоторых раков"),
+                    "GG": ("moderate", "Pro/Pro - немного повышен риск некоторых раков"),
                     "CG": ("normal", "Arg/Pro - гетерозигота"),
-                    "GG": ("normal", "Arg/Arg - стандартный вариант"),
+                    "CC": ("normal", "Arg/Arg - стандартный вариант"),
                 }
             },
             "rs1800566": {
@@ -122,6 +126,9 @@ HEALTH_SNPS = {
                     "TT": ("high", "Нет активности NQO1 - сниженная детоксикация"),
                     "CT": ("moderate", "Сниженная активность NQO1"),
                     "CC": ("normal", "Нормальная детоксикация"),
+                    "AA": ("high", "Нет активности NQO1 - сниженная детоксикация"),
+                    "AG": ("moderate", "Сниженная активность NQO1"),
+                    "GG": ("normal", "Нормальная детоксикация"),
                 }
             },
             "rs1695": {
@@ -142,6 +149,9 @@ HEALTH_SNPS = {
                     "GG": ("moderate", "Повышенная активация канцерогенов"),
                     "AG": ("low", "Немного повышена"),
                     "AA": ("normal", "Нормальный метаболизм"),
+                    "CC": ("moderate", "Повышенная активация канцерогенов"),
+                    "CT": ("low", "Немного повышена"),
+                    "TT": ("normal", "Нормальный метаболизм"),
                 }
             },
         }
@@ -429,7 +439,8 @@ HEALTH_SNPS = {
                     "CT": ("low", "Немного повышено"),
                     "AG": ("low", "Немного повышена продукция IL-1β"),
                     "CC": ("normal", "Нормальный уровень"),
-                    "AA": ("normal", "Нормальный уровень"),
+                    "AA": ("moderate", "Повышенное воспаление"),
+                    "GG": ("normal", "Нормальный уровень"),
                 }
             },
             "rs1800795": {
@@ -451,7 +462,7 @@ HEALTH_SNPS = {
                     "GT": ("low", "Немного снижен"),
                     "AC": ("low", "Gc1S/1F - немного снижен витамин D"),
                     "GG": ("normal", "Gc1S/1S - нормальный уровень"),
-                    "AA": ("normal", "Нормальный уровень"),
+                    "AA": ("moderate", "Сниженный уровень витамина D"),
                     "CC": ("normal", "Нормальный уровень"),
                 }
             },
@@ -463,7 +474,7 @@ HEALTH_SNPS = {
                     "CC": ("moderate", "Сниженный витамин D"),
                     "AC": ("low", "Немного снижен"),
                     "GT": ("low", "Немного снижен уровень витамина D"),
-                    "GG": ("normal", "Нормальный уровень"),
+                    "GG": ("moderate", "Сниженный витамин D"),
                     "TT": ("normal", "Нормальный уровень"),
                     "AA": ("normal", "Нормальный уровень"),
                 }
@@ -477,7 +488,7 @@ HEALTH_SNPS = {
                     "CT": ("low", "Немного снижен"),
                     "AG": ("low", "Немного снижен уровень железа"),
                     "GG": ("normal", "Нормальный уровень железа"),
-                    "AA": ("normal", "Нормальный уровень"),
+                    "AA": ("moderate", "Сниженный уровень железа"),
                     "CC": ("normal", "Нормальный уровень"),
                 }
             },
@@ -493,6 +504,12 @@ HEALTH_SNPS = {
             },
         }
     }
+}
+
+
+# rsID -> 23andMe internal id
+ALTERNATE_IDS = {
+    "rs1799963": "i3002432",  # Prothrombin G20210A, chr11:46761055 (build 37)
 }
 
 
@@ -534,6 +551,10 @@ def analyze_snp(snp_id, snp_info, genome_data):
         'interpretation': None
     }
 
+    # 23andMe reports some SNPs only under an internal id
+    if snp_id not in genome_data:
+        snp_id = ALTERNATE_IDS.get(snp_id, snp_id)
+
     if snp_id in genome_data:
         result['found'] = True
         raw_genotype = genome_data[snp_id]['genotype']
@@ -566,16 +587,14 @@ def determine_apoe_genotype(genome):
     rs7412 = genome.get('rs7412', {}).get('genotype', '')
 
     # APOE determination table
-    # rs429358 (C=ε4), rs7412 (T=ε2)
+    # rs429358: C = ε4; rs7412: T = ε2; TT + CC = ε3/ε3
     apoe_table = {
-        ('TT', 'CC'): ('ε2/ε2', 'protective', 'Защитный генотип - пониженный риск Альцгеймера'),
+        ('TT', 'TT'): ('ε2/ε2', 'protective', 'Пониженный риск Альцгеймера (но риск повышенных триглицеридов)'),
         ('TT', 'CT'): ('ε2/ε3', 'protective', 'Немного пониженный риск'),
-        ('CT', 'CC'): ('ε2/ε4', 'moderate', 'Смешанный - один защитный, один рисковый аллель'),
-        ('TT', 'TT'): ('ε3/ε3', 'normal', 'Наиболее распространённый генотип - обычный риск'),
-        ('CT', 'CT'): ('ε3/ε4', 'high', 'Повышенный риск Альцгеймера (~3x)'),
-        ('CC', 'TT'): ('ε4/ε4', 'very_high', 'Значительно повышенный риск Альцгеймера (~12x)'),
-        ('CT', 'TT'): ('ε3/ε4', 'high', 'Повышенный риск Альцгеймера (~3x)'),
-        ('CC', 'CT'): ('ε4/ε4 или ε3/ε4', 'high', 'Повышенный риск'),
+        ('TT', 'CC'): ('ε3/ε3', 'normal', 'Наиболее распространённый генотип - обычный риск'),
+        ('CT', 'CT'): ('ε2/ε4', 'moderate', 'Смешанный - один защитный, один рисковый аллель'),
+        ('CT', 'CC'): ('ε3/ε4', 'high', 'Повышенный риск Альцгеймера (~3x)'),
+        ('CC', 'CC'): ('ε4/ε4', 'very_high', 'Значительно повышенный риск Альцгеймера (~12x)'),
     }
 
     # Normalize genotypes
@@ -612,27 +631,14 @@ def determine_mthfr_status(results):
         elif r['snp_id'] == 'rs1801131':
             a1298c = r['genotype']
 
-    if not c677t or not a1298c:
+    if not c677t or not a1298c or '-' in c677t + a1298c:
         return None
 
-    # Normalize genotypes - C677T: C>T mutation, A1298C: A>C mutation
-    # Count risk alleles
-    c677t_risk = c677t.count('T') if c677t else 0  # T is risk
-    # For A1298C, the genotype might be reported as G/T (complement strand)
-    # A>C on forward = T>G on reverse, so G is risk on reverse
-    a1298c_risk = a1298c.count('C') + a1298c.count('G') if a1298c else 0
-
     # Check for homozygous risk
-    is_c677t_homo = c677t in ['TT', 'AA']  # TT on forward, AA could be different strand
+    is_c677t_homo = c677t in ['TT', 'AA']  # TT = coding strand, AA = plus strand (23andMe)
     is_c677t_hetero = 'T' in c677t and 'C' in c677t or 'A' in c677t and 'G' in c677t
     is_a1298c_homo = a1298c in ['CC', 'GG']
     is_a1298c_hetero = len(set(a1298c)) == 2 if a1298c else False
-
-    # More lenient detection: AG for C677T = heterozygote (strand complement)
-    if c677t == 'AG':
-        is_c677t_hetero = True
-    if a1298c == 'GT':
-        is_a1298c_hetero = False  # GT likely means normal/normal on this assay
 
     if is_c677t_homo and is_a1298c_homo:
         status = ('severe', 'Значительное снижение активности MTHFR (~10-20%)')
@@ -859,6 +865,7 @@ def main():
     for category, results in all_results.items():
         report = generate_category_report(category, results, genome)
         report_path = f"{REPORTS_PATH}/{category}/report.md"
+        os.makedirs(os.path.dirname(report_path), exist_ok=True)
         with open(report_path, 'w', encoding='utf-8') as f:
             f.write(report)
         print(f"      → {report_path}")

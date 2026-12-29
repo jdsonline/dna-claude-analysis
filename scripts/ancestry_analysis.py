@@ -7,9 +7,11 @@ Analyzes ancestry-related genetic markers from 23andMe data
 import os
 from datetime import datetime
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
@@ -351,6 +353,7 @@ def main():
     report = generate_report(results, y_results, sex, genome)
 
     report_path = f"{REPORTS_PATH}/ancestry/report.md"
+    os.makedirs(os.path.dirname(report_path), exist_ok=True)
     with open(report_path, 'w', encoding='utf-8') as f:
         f.write(report)
     print(f"      → {report_path}")

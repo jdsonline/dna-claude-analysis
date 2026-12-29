@@ -57,10 +57,8 @@ You: Convert my VCF file to 23andMe format
 
 ## After Placing Your File
 
-Tell Claude to configure the scripts:
-```
-You: Update all scripts to use my genome file: data/my_filename.txt
-```
+Make sure its name matches `genome_*.txt` and that it is the only such file here.
+Scripts find it automatically.
 
 ## Privacy & Security
 

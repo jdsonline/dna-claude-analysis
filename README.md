@@ -24,7 +24,7 @@ Traditional DNA analysis tools give you static reports. With Claude, you get:
 1. Export raw data from your DNA testing service (see [Supported Services](#supported-dna-testing-services))
 2. Place the file in `data/` folder
 3. Open Claude Code in this project directory
-4. Tell Claude: *"Update scripts to use my genome file: data/your_filename.txt"*
+4. Make sure the filename matches `genome_*.txt` (scripts find it automatically)
 5. Start chatting:
 
 ```
@@ -147,30 +147,9 @@ dna-claude-analysis/
 
 ## Setup: Configuring Your Data File
 
-**Important:** Before running scripts, you need to set the path to your genome file.
-
-### Option 1: Ask Claude (Recommended)
-
-Just tell Claude:
-```
-You: Update all scripts to use my genome file: data/my_dna_file.txt
-```
-
-Claude will update the `GENOME_FILE` variable in all scripts automatically.
-
-### Option 2: Manual Setup
-
-Each script has a `GENOME_FILE` variable at the top:
-
-```python
-# In scripts/health_analysis.py (and other scripts)
-GENOME_FILE = f"{BASE_PATH}/data/your_genome_file.txt"  # ← Change this
-```
-
-Replace with your actual filename:
-```python
-GENOME_FILE = f"{BASE_PATH}/data/genome_John_Doe_v5_Full_20240101.txt"
-```
+Scripts automatically use the one file matching `data/genome_*.txt`. 23andMe exports
+already have a matching name; rename files from other services (e.g. `genome_mine.txt`).
+Keep only one matching file in `data/`.
 
 ## How It Works
 
@@ -230,7 +209,7 @@ See `webpage/STYLE_GUIDE.md` for complete design system:
 │  ─────────────────                                                  │
 │  • Export raw DNA from 23andMe/Ancestry/etc                         │
 │  • Place in data/ folder                                            │
-│  • Tell Claude: "Use my file: data/genome.txt"                      │
+│  • Name it genome_*.txt (found automatically)                       │
 │                                                                     │
 │  STEP 2: ANALYSIS                                                   │
 │  ─────────────────                                                  │

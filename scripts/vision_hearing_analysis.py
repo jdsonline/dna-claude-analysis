@@ -8,9 +8,11 @@ import os
 from collections import defaultdict
 from datetime import datetime
 
+from genome_path import find_genome_file
+
 # Paths
-BASE_PATH = "/Users/sh/Library/Mobile Documents/com~apple~CloudDocs/dna"
-GENOME_FILE = f"{BASE_PATH}/data/genome_Andre_Sh_v5_Full_20260106100611.txt"
+BASE_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENOME_FILE = find_genome_file(BASE_PATH)
 REPORTS_PATH = f"{BASE_PATH}/reports"
 
 # =============================================================================
